@@ -200,7 +200,7 @@ def _execute_ai_pending_and_stops(
         exec_p = float(st.get("raw_open") or st["raw_close"])
         shares = int(pos["shares"])
         gross = round(shares * exec_p, 2)
-        fee, tax = calc_sell_costs(gross, is_etf=False)
+        fee, tax = calc_sell_costs(gross, is_etf=code.startswith("00"))
         net_in = round(gross - fee - tax, 2)
         pnl = round(net_in - pos["total_cost"], 2)
         pnl_pct = round(pnl / pos["total_cost"] * 100.0, 2) if pos["total_cost"] > 0 else 0.0
@@ -242,7 +242,7 @@ def _execute_ai_pending_and_stops(
             exec_p = round(min(float(st["raw_open"]), stop_p), 2)
             shares = int(pos["shares"])
             gross = round(shares * exec_p, 2)
-            fee, tax = calc_sell_costs(gross, is_etf=False)
+            fee, tax = calc_sell_costs(gross, is_etf=code.startswith("00"))
             net_in = round(gross - fee - tax, 2)
             pnl = round(net_in - pos["total_cost"], 2)
             pnl_pct = round(pnl / pos["total_cost"] * 100.0, 2) if pos["total_cost"] > 0 else 0.0
@@ -362,7 +362,7 @@ def _compute_ai_equity(ai: dict[str, Any], stock_map: dict[str, dict[str, Any]])
         st = stock_map.get(pos["code"]) or {}
         cur_p = float(st.get("raw_close") or pos["entry_price"])
         mv = round(cur_p * pos["shares"], 2)
-        est_fee, est_tax = calc_sell_costs(mv, is_etf=False)
+        est_fee, est_tax = calc_sell_costs(mv, is_etf=str(pos["code"]).startswith("00"))
         unreal = round((mv - est_fee - est_tax) - pos["total_cost"], 2)
         unreal_pct = round(unreal / pos["total_cost"] * 100.0, 2) if pos["total_cost"] > 0 else 0.0
         mv_total += mv
@@ -587,7 +587,7 @@ def step_trading_day(
             parts.append("預計賣出 " + "、".join(f"{o['code']} {o['name']}" for o in sells))
         headline = "；".join(parts) + "。"
     else:
-        headline = f"今日 30 檔中僅 {pass_cnt} 檔排雷通過（新聞避雷擋下 {news_veto_cnt} 檔），目前保留現金 {ai['cash']/10000:.1f} 萬元觀望，不勉強亂買。"
+        headline = f"今日 {len(stocks)} 檔中僅 {pass_cnt} 檔排雷通過（新聞避雷擋下 {news_veto_cnt} 檔），目前保留現金 {ai['cash']/10000:.1f} 萬元觀望，不勉強亂買。"
 
     # Record curve & daily report (upsert by date if force rerun)
     curve_point = {

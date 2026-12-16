@@ -474,11 +474,11 @@
       <div class="tab-bar">
         <div class="tab-strip" role="tablist" aria-label="詳細分頁">
           <a role="tab" tabindex="0" class="tab-link" data-tab="overview" aria-selected="true">持股與走勢 PK</a>
-          <a role="tab" tabindex="0" class="tab-link" data-tab="radar" aria-selected="false">30 檔新聞雷達</a>
+          <a role="tab" tabindex="0" class="tab-link" data-tab="radar" aria-selected="false" id="lbl_tab_radar">新聞雷達</a>
           <a role="tab" tabindex="0" class="tab-link" data-tab="ledger" aria-selected="false">交易與入帳明細</a>
           <a role="tab" tabindex="0" class="tab-link" data-tab="rules" aria-selected="false">公開操盤規則</a>
         </div>
-        <input type="search" class="input-search" id="txt_radar_search" placeholder="搜尋代號或股名..." aria-label="搜尋 30 檔雷達" hidden>
+        <input type="search" class="input-search" id="txt_radar_search" placeholder="搜尋代號或股名..." aria-label="搜尋新聞雷達" hidden>
       </div>
 
       <!-- Tab 1: Holdings & Equity Curve -->
@@ -781,6 +781,9 @@
     }
 
     function renderRadar(filterText = "") {
+      const totalRadar = (LEDGER.latest_radar || []).length;
+      const tabRadar = document.getElementById("lbl_tab_radar");
+      if (tabRadar) tabRadar.textContent = `${totalRadar} 檔新聞雷達`;
       const q = filterText.trim().toLowerCase();
       const rows = (LEDGER.latest_radar || []).filter(s =>
         !q || s.code.toLowerCase().includes(q) || s.name.toLowerCase().includes(q)

@@ -302,11 +302,11 @@ def analyze_stock(
 
     red_count = sum(1 for f in flags if f["status"] == "RED_FLAG")
     unknown_count = sum(1 for f in flags if f["status"] == "UNKNOWN")
-    overall_status = "EXEMPT" if asset_class == "TW_ETF" else ("RED_FLAG" if red_count > 0 else ("UNKNOWN" if unknown_count > 0 else "PASS"))
+    overall_status = "RED_FLAG" if red_count > 0 else ("UNKNOWN" if unknown_count > 0 else "PASS")
 
-    # Fetch Google News for PASS stocks, held stocks, or when forced
+    # Fetch Google News for PASS stocks/ETFs, held stocks, or when forced
     news = {"mood": "NEUTRAL", "mood_label": "未過排雷略過新聞", "hard_veto": False, "score": 0, "pos_count": 0, "neg_count": 0, "items": []}
-    if asset_class == "TW_GENERAL_STOCK" and (overall_status == "PASS" or fetch_news_always):
+    if overall_status == "PASS" or fetch_news_always:
         news = fetch_stock_news(code, name, max_items=5)
 
     return {
