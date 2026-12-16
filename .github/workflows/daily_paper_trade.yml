@@ -1,0 +1,50 @@
+name: StockGuard 每日盤後 AI 50萬模擬盤
+
+on:
+  schedule:
+    # UTC 08:35 = 台灣時間週一至週五 16:35（台股收盤＋官方盤後資料就緒）
+    - cron: "35 8 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "強制重跑今日結算（true/false）"
+        required: false
+        default: "false"
+
+permissions:
+  contents: write
+
+jobs:
+  daily-paper-trade:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run TDD guardrail unit tests
+        run: python -X utf8 -m unittest discover -s tests -v
+
+      - name: Execute daily Taiwan stock simulation & news scan
+        run: |
+          if [ "${{ github.event.inputs.force }}" = "true" ]; then
+            python -X utf8 run_daily.py --force
+          else
+            python -X utf8 run_daily.py
+          fi
+
+      - name: Commit updated ledger & static dashboard
+        run: |
+          git config user.name "StockGuard Cloud Bot"
+          git config user.email "stockguard-bot@users.noreply.github.com"
+          git add state/ledger.json docs/index.html docs/ledger_latest.json
+          if git diff --cached --quiet; then
+            echo "今日無新交易日異動（週末或已結算），略過提交。"
+          else
+            git commit -m "chore(sim): daily AI paper trade update $(date -u +'%Y-%m-%d')"
+            git push
+          fi

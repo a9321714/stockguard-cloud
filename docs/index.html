@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StockGuard 50萬 AI 台股模擬實戰看板</title>
+  <style>
+    :root {
+      --bg-canvas: rgb(250, 250, 251);
+      --bg-surface: rgb(255, 255, 255);
+      --bg-surface-alt: rgb(244, 245, 247);
+      --text-primary: rgb(17, 24, 39);
+      --text-secondary: rgb(55, 65, 81);
+      --text-muted: rgb(107, 114, 128);
+      --border-subtle: rgb(229, 231, 235);
+      --border-strong: rgb(156, 163, 175);
+      --accent-primary: rgb(37, 99, 235);
+      --status-ok-bg: rgb(236, 253, 245);
+      --status-ok-ink: rgb(4, 120, 87);
+      --status-warn-bg: rgb(255, 251, 235);
+      --status-warn-ink: rgb(180, 83, 9);
+      --status-danger-bg: rgb(254, 242, 242);
+      --status-danger-ink: rgb(185, 28, 28);
+      --quote-up: rgb(204, 41, 54);
+      --quote-down: rgb(15, 138, 95);
+      --radius-panel: 8px;
+      --radius-control: 6px;
+      --font-sans: "Microsoft JhengHei", "Noto Sans TC", "Segoe UI", system-ui, sans-serif;
+      --font-mono: "Cascadia Mono", Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    .num { font-variant-numeric: tabular-nums; }
+    .up { color: var(--quote-up); }
+    .down { color: var(--quote-down); }
+    .st-ok { color: var(--status-ok-ink); }
+    .st-warn { color: var(--status-warn-ink); }
+    .st-danger { color: var(--status-danger-ink); }
+    .muted { color: var(--text-muted); }
+    [hidden] { display: none !important; }
+
+    /* Top Header */
+    .top-header {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      min-height: 54px;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .site-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .site-meta {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .wrap {
+      max-width: 1040px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 18px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Clean Single-Layer Section Surface (Zero nested borders, zero shadow) */
+    .section-surface {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-panel);
+      padding: 20px 22px;
+      min-width: 0;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    /* 4-Stat Scoreboard Strip */
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .score-cell {
+      min-width: 0;
+    }
+
+    .score-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .score-val {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .score-sub {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Headline Box */
+    .headline-lead {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      padding: 12px 14px;
+      background: var(--bg-surface-alt);
+      border-left: 3px solid var(--accent-primary);
+      border-radius: 4px;
+      margin-bottom: 16px;
+    }
+
+    /* Order Instruction Rows */
+    .order-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .order-item {
+      padding: 16px 0;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .order-item:first-child {
+      border-top: none;
+      padding-top: 4px;
+    }
+
+    .order-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .order-action-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .dot-buy { background: var(--accent-primary); }
+    .dot-sell { background: var(--status-danger-ink); }
+    .dot-ok { background: var(--status-ok-ink); }
+    .dot-warn { background: var(--status-warn-ink); }
+    .dot-danger { background: var(--status-danger-ink); }
+    .dot-muted { background: var(--text-muted); }
+
+    .order-numbers {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      font-size: 13.5px;
+      color: var(--text-primary);
+    }
+
+    .order-reason {
+      margin-top: 8px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    .news-list {
+      margin: 10px 0 0;
+      padding: 10px 12px;
+      background: var(--bg-canvas);
+      border-radius: var(--radius-control);
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .news-item {
+      font-size: 13px;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .news-item a {
+      color: var(--text-primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .news-item a:hover {
+      color: var(--accent-primary);
+      text-decoration: underline;
+    }
+
+    /* Tabs */
+    .tab-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 16px;
+    }
+
+    .tab-strip {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .tab-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 0 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .tab-link:hover { color: var(--text-primary); }
+
+    .tab-link[aria-selected="true"] {
+      color: var(--text-primary);
+      border-bottom-color: var(--accent-primary);
+      font-weight: 800;
+    }
+
+    /* Equity PK Chart */
+    .chart-wrap {
+      width: 100%;
+      height: 220px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-control);
+      overflow: hidden;
+    }
+
+    .chart-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .legend-row {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .swatch {
+      display: inline-block;
+      width: 14px;
+      height: 2px;
+      vertical-align: middle;
+      margin-right: 5px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table.clean-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    table.clean-table th {
+      text-align: left;
+      padding: 9px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-canvas);
+      white-space: nowrap;
+    }
+
+    table.clean-table td {
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: top;
+    }
+
+    table.clean-table td:first-child:not([colspan]) {
+      white-space: nowrap;
+      min-width: 112px;
+    }
+
+    .input-search {
+      width: 240px;
+      max-width: 100%;
+      min-height: 36px;
+      padding: 6px 10px;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-control);
+      background: var(--bg-surface);
+      font-family: inherit;
+      font-size: 13.5px;
+    }
+
+    .btn-link {
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-control);
+      padding: 4px 10px;
+      font-size: 12px;
+      font-family: inherit;
+      color: var(--text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-link:hover {
+      background: var(--bg-surface-alt);
+      color: var(--text-primary);
+    }
+
+    .rules-list {
+      margin: 0;
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+    }
+
+    .disclaimer-foot {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      padding-top: 6px;
+    }
+
+    @media (max-width: 760px) {
+      .wrap { padding: 14px 12px 36px; gap: 14px; }
+      .section-surface { padding: 16px; }
+      .score-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+      .score-val { font-size: 18px; }
+      .site-title { font-size: 16px; }
+      .order-numbers { gap: 10px; }
+      .tab-strip { gap: 14px; }
+      table.clean-table { font-size: 12px; }
+      table.clean-table th, table.clean-table td { padding: 8px 6px; }
+      table.clean-table td:first-child { min-width: 76px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top-header">
+    <div class="brand-wrap">
+      <h1 class="site-title">StockGuard 50萬 AI 實戰模擬盤</h1>
+      <span class="site-meta num" id="lbl_header_meta">載入中...</span>
+    </div>
+    <span class="site-meta" id="lbl_strategy_meta">穩健順勢＋新聞避雷派｜每日 16:35 自動結算</span>
+  </header>
+
+  <main class="wrap">
+    <!-- Block 1: 10-Second Scoreboard PK (AI vs 0050) -->
+    <section class="section-surface" aria-label="模擬盤績效總覽">
+      <div class="section-head">
+        <h2 class="section-title">目前戰績 PK（AI 主動操盤 vs 無腦定期買 0050）</h2>
+        <span class="site-meta num" id="lbl_running_days">-</span>
+      </div>
+      <div class="score-grid">
+        <div class="score-cell">
+          <div class="score-label">累計投入本金</div>
+          <div class="score-val num" id="lbl_invested">-</div>
+          <div class="score-sub" id="lbl_deposit_hint">起始 50 萬＋每月 5 號 +2 萬</div>
+        </div>
+        <div class="score-cell">
+          <div class="score-label">AI 目前總資產</div>
+          <div class="score-val num" id="lbl_ai_equity">-</div>
+          <div class="score-sub num" id="lbl_ai_ret">-</div>
+        </div>
+        <div class="score-cell">
+          <div class="score-label">同期無腦買 0050</div>
+          <div class="score-val num" id="lbl_bench_equity">-</div>
+          <div class="score-sub num" id="lbl_bench_ret">-</div>
+        </div>
+        <div class="score-cell">
+          <div class="score-label">AI 領先／落後 0050</div>
+          <div class="score-val num" id="lbl_alpha">-</div>
+          <div class="score-sub num" id="lbl_cash_sub">-</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Block 2: Today's Plain-Language AI Order Instructions & News -->
+    <section class="section-surface" aria-label="AI 明日模擬操作指令">
+      <div class="section-head">
+        <h2 class="section-title">今日 AI 盤後結論與「明日開盤模擬指令」</h2>
+        <span class="site-meta num" id="lbl_order_date">-</span>
+      </div>
+      <div class="headline-lead" id="lbl_daily_headline">-</div>
+      <div class="order-list" id="grd_pending_orders"></div>
+    </section>
+
+    <!-- Block 3: Switchable Details (Positions & Curve / 30-Stock News Radar / Ledger / Rules) -->
+    <section class="section-surface" aria-label="詳細持股、新聞雷達與帳本">
+      <div class="tab-bar">
+        <div class="tab-strip" role="tablist" aria-label="詳細分頁">
+          <a role="tab" tabindex="0" class="tab-link" data-tab="overview" aria-selected="true">持股與走勢 PK</a>
+          <a role="tab" tabindex="0" class="tab-link" data-tab="radar" aria-selected="false">30 檔新聞雷達</a>
+          <a role="tab" tabindex="0" class="tab-link" data-tab="ledger" aria-selected="false">交易與入帳明細</a>
+          <a role="tab" tabindex="0" class="tab-link" data-tab="rules" aria-selected="false">公開操盤規則</a>
+        </div>
+        <input type="search" class="input-search" id="txt_radar_search" placeholder="搜尋代號或股名..." aria-label="搜尋 30 檔雷達" hidden>
+      </div>
+
+      <!-- Tab 1: Holdings & Equity Curve -->
+      <div id="tab_overview">
+        <div class="chart-wrap">
+          <canvas class="chart-canvas" id="cvs_equity"></canvas>
+        </div>
+        <div class="legend-row">
+          <span><span class="swatch" style="background:rgb(37, 99, 235);"></span>AI 模擬盤報酬率 (%)</span>
+          <span><span class="swatch" style="background:rgb(107, 114, 128);"></span>同期無腦買 0050 報酬率 (%)</span>
+          <span class="num" id="lbl_curve_span"></span>
+        </div>
+
+        <h3 class="section-title" style="margin:20px 0 10px;font-size:15px;">目前模擬持股現況</h3>
+        <div class="table-wrap">
+          <table class="clean-table">
+            <thead>
+              <tr>
+                <th>標的</th>
+                <th>買進／成本</th>
+                <th>股數</th>
+                <th>現價／損益</th>
+                <th>停損線</th>
+              </tr>
+            </thead>
+            <tbody id="grd_positions_tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 2: 30-Stock News & Red-Flag Radar -->
+      <div id="tab_radar" hidden>
+        <div class="table-wrap">
+          <table class="clean-table">
+            <thead>
+              <tr>
+                <th>標的</th>
+                <th>收盤／漲跌</th>
+                <th>排雷狀態（6 條底線）</th>
+                <th>近 7 天新聞風向</th>
+                <th>新聞原文</th>
+              </tr>
+            </thead>
+            <tbody id="grd_radar_tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 3: Append-Only Trade & Deposit Ledger -->
+      <div id="tab_ledger" hidden>
+        <h3 class="section-title" style="margin:0 0 10px;font-size:15px;">模擬買賣成交紀錄（含真實手續費 0.1425% 與證交稅 0.3%）</h3>
+        <div class="table-wrap">
+          <table class="clean-table">
+            <thead>
+              <tr>
+                <th>日期</th>
+                <th>動作／標的</th>
+                <th>成交價 × 股數</th>
+                <th>手續費＋稅</th>
+                <th>已實現損益</th>
+                <th>決策理由</th>
+              </tr>
+            </thead>
+            <tbody id="grd_trades_tbody"></tbody>
+          </table>
+        </div>
+
+        <h3 class="section-title" style="margin:22px 0 10px;font-size:15px;">本金與每月 5 號定期入帳流水帳</h3>
+        <div class="table-wrap">
+          <table class="clean-table">
+            <thead>
+              <tr>
+                <th>入帳交易日</th>
+                <th>類型</th>
+                <th>入帳金額</th>
+                <th>說明</th>
+              </tr>
+            </thead>
+            <tbody id="grd_deposits_tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 4: Transparent Rules -->
+      <div id="tab_rules" hidden>
+        <ul class="rules-list">
+          <li><strong>資金規則</strong>：起始本金 500,000 元，每個月 5 號（若遇假日順延次一開盤日）自動入帳 20,000 元；同期對照組 0050 也一模一樣同步入帳並於隔日開盤買進，保證 100% 公平對決。</li>
+          <li><strong>零作弊成交制</strong>：AI 每天週一至週五 16:35 盤後檢視市場，開出「明日開盤模擬委託單」，下一個交易日一律依真實開盤價成交，並真實扣除券商手續費 0.1425%（低消 20 元）與賣出證交稅 0.3%（ETF 0.1%）。</li>
+          <li><strong>6 條波段排雷底線（必須全過才准買）</strong>：① 站上 60MA 季線不接落刀、② 季線正乖離 ≤ +15% 防追高、③ 20 日均成交額 ≥ 3,000 萬、④ 本業營業利益為正、⑤ 營業現金流未連 3 季為負、⑥ 月營收未連 3 月 YoY 衰退；並需站上 20MA 月線。</li>
+          <li><strong>新聞利多加分與重大利空避雷</strong>：自動抓取 Google News 近 7 天台灣中文財經新聞；凡出現明顯負面利空（下修財測、虧損、砍單、違約、重挫等）直接一票否決不買；利多新聞則用於幫排雷通過股加分排序，但絕不因利多而放寬追高紅旗。</li>
+          <li><strong>部位上限與只上不下的停損紀律</strong>：最多同時持有 5 檔、單檔最多投入總資產 20%、單筆停損虧損控制在 2% 以內；盤中若觸及停損線，遇跳空低開誠實照較差開盤價認賠出場；帳面獲利達 +8% 以上自動啟動移動停利（只准上移鎖利，絕不下移凹單）。</li>
+        </ul>
+      </div>
+    </section>
+
+    <div class="disclaimer-foot">
+      本看板為個人自動化模擬盤實驗紀錄（Paper Trading），使用公開免費行情與新聞進行前向策略驗證，不構成任何投資建議或獲利保證。
+    </div>
+  </main>
+
+  <script>
+    const LEDGER = {"schema_version":"1.0.0","strategy_name":"穩健順勢＋新聞避雷派","started_at":"2026-12-16","last_trade_date":"2026-12-16","rules":{"initial_capital":500000,"monthly_deposit":20000,"deposit_day":5,"max_positions":5,"max_single_alloc_pct":20,"max_single_risk_pct":2,"fee_rate_pct":0.1425,"tax_rate_pct":0.3},"deposited_months":["2026-12"],"ai_account":{"cash":500000.0,"total_invested":500000.0,"realized_pnl":0.0,"positions":[],"pending_orders":[{"created_date":"2026-12-16","action":"BUY","code":"3045","name":"台灣大","sector":"電信防禦","est_price":129.5,"est_shares":770,"budget_twd":100000.0,"est_amount":99715,"stop_price":121.73,"est_risk_pct":1.2,"reason":"6 條波段排雷全過（站上季線 +1.9%、站上月線）；新聞偏利多（利多 3 則／利空 0 則）；三大法人近 5 日買超 +4,041 張；最新月營收年增 +19.7%","news_summary":"新聞偏利多（利多 3 則／利空 0 則）","news_items":[{"date":"2026-12-10","title":"三大電信11月獲利出爐！台灣大併精誠每股賺0.9元近翻倍 登雙料獲利王","source":"Yahoo股市","link":"https://news.google.com/rss/articles/CBMivgNBVV95cUxQcWl2blM3QktVU25SdEFlTndGWm1WZ0RIa1JYY3hqNUZRdENsX3M3VmROZEFzVmNYbnM5YzFKcGU4S0NoNU9peTRheUxON21GWDZVWHBmSGQyOHEzWVp6bVVwRWtHdjhtNFV2Rk9PR2taZU01NlpMdUFPaGdSaGNHc25wRGl3M3ZiX3VuenRjYWp3R2k2UUhmNGZ2WnRUOWV4ZWFCdzVDc3B1VTNqR2RMRXF3RG5kZnQ2cXZBclh4LWlmc0w0OFZzYVd6ekdGdjc5TFhXTUN0WlRHYndGYWduLWI4WnMyVlV2UnF3eF9nNlNRdE5iMG1ObVZuUTFXVi1ScTNYQXU2aVkzakJuOEZYMjBoMkFyYnR1Y3h4M29iNUhqWjNGU21jSHF6RkFKLWJXVmoyeVoyZW90dlM3X1c1WWlhMllBSWxISFFudkdlN3pzdEh0ME9jRTVaSVZZQ04yQjc1Q0J3R09TVUtLbEdWTFZXaVAxNmJpSWJCcTF6NXVLUXMzNVZIdDY0bVk3NVNxdi1wRVgzU2tmam44NDFPWS1KLW84NjNSUzBQWG1yaGFYWkk3X3ZpazNBMVZSZw?oc=5","sentiment":"POSITIVE","label":"偏利多","hits":["翻倍","獲利王"]},{"date":"2026-12-11","title":"【最新消息】AI基建融資疑慮衝擊台股，中華電、台灣大等3檔電信股抗跌-起漲K線","source":"CMoney投資網誌","link":"https://news.google.com/rss/articles/CBMihAFBVV95cUxQTktMRWRMU3A1ZHZ2M2U3MUpYWXVVcTMwTXNXNjNlbnUzbVFXR3p1SDZUMWVBN3hROU84c2xMbHM1bHItZERla1hHRWw3eW5HaTVUajdyejRVTHFXQUo3MTVVM0VaWTc3NU00UWtfRlU4TFg2VVpTRDdlbVRqa2xIX0ZwUzg?oc=5","sentiment":"POSITIVE","label":"偏利多","hits":["抗跌"]},{"date":"2026-12-11","title":"電子類股帶頭殺台股11日重挫2065點 台灣大強勢收漲1.19%","source":"理財周刊","link":"https://news.google.com/rss/articles/CBMib0FVX3lxTE0yR2hQell0SWJIZ2ZiNG9ZcnVOMXQ4NDZuWWZHQThZendVSGpqcl9IWEgtb3dEQVlnX3ZfWW85dFZTSWxsNml0dWxjUzlJUjVSTmhOcEpTRnM0TkJNdE55MFV1VFhlcVJISGp0TVp1UQ?oc=5","sentiment":"MIXED","label":"多空交錯","hits":["重挫","強勢","強勢收漲"]}]}],"cooldowns":{},"trade_history":[]},"bench_0050":{"cash":500000.0,"total_invested":500000.0,"shares":0,"avg_cost":0.0,"pending_buy_all":true,"trade_history":[]},"deposits":[{"date":"2026-12-16","type":"INITIAL","amount":500000,"note":"模擬實戰開張起始本金（AI 與 0050 對照組同步）"}],"equity_curve":[{"date":"2026-12-16","total_invested":500000,"ai_equity":500000,"ai_return_pct":0.0,"bench_equity":500000,"bench_return_pct":0.0,"alpha_pct":0.0,"cash":500000,"positions_count":0}],"daily_reports":[{"date":"2026-12-16","headline":"明日開盤預計買進 3045 台灣大（約 10.0 萬）。","deposits":[],"executed_trades":[],"bench_events":[],"planned_orders":[{"created_date":"2026-12-16","action":"BUY","code":"3045","name":"台灣大","sector":"電信防禦","est_price":129.5,"est_shares":770,"budget_twd":100000.0,"est_amount":99715,"stop_price":121.73,"est_risk_pct":1.2,"reason":"6 條波段排雷全過（站上季線 +1.9%、站上月線）；新聞偏利多（利多 3 則／利空 0 則）；三大法人近 5 日買超 +4,041 張；最新月營收年增 +19.7%","news_summary":"新聞偏利多（利多 3 則／利空 0 則）","news_items":[{"date":"2026-12-10","title":"三大電信11月獲利出爐！台灣大併精誠每股賺0.9元近翻倍 登雙料獲利王","source":"Yahoo股市","link":"https://news.google.com/rss/articles/CBMivgNBVV95cUxQcWl2blM3QktVU25SdEFlTndGWm1WZ0RIa1JYY3hqNUZRdENsX3M3VmROZEFzVmNYbnM5YzFKcGU4S0NoNU9peTRheUxON21GWDZVWHBmSGQyOHEzWVp6bVVwRWtHdjhtNFV2Rk9PR2taZU01NlpMdUFPaGdSaGNHc25wRGl3M3ZiX3VuenRjYWp3R2k2UUhmNGZ2WnRUOWV4ZWFCdzVDc3B1VTNqR2RMRXF3RG5kZnQ2cXZBclh4LWlmc0w0OFZzYVd6ekdGdjc5TFhXTUN0WlRHYndGYWduLWI4WnMyVlV2UnF3eF9nNlNRdE5iMG1ObVZuUTFXVi1ScTNYQXU2aVkzakJuOEZYMjBoMkFyYnR1Y3h4M29iNUhqWjNGU21jSHF6RkFKLWJXVmoyeVoyZW90dlM3X1c1WWlhMllBSWxISFFudkdlN3pzdEh0ME9jRTVaSVZZQ04yQjc1Q0J3R09TVUtLbEdWTFZXaVAxNmJpSWJCcTF6NXVLUXMzNVZIdDY0bVk3NVNxdi1wRVgzU2tmam44NDFPWS1KLW84NjNSUzBQWG1yaGFYWkk3X3ZpazNBMVZSZw?oc=5","sentiment":"POSITIVE","label":"偏利多","hits":["翻倍","獲利王"]},{"date":"2026-12-11","title":"【最新消息】AI基建融資疑慮衝擊台股，中華電、台灣大等3檔電信股抗跌-起漲K線","source":"CMoney投資網誌","link":"https://news.google.com/rss/articles/CBMihAFBVV95cUxQTktMRWRMU3A1ZHZ2M2U3MUpYWXVVcTMwTXNXNjNlbnUzbVFXR3p1SDZUMWVBN3hROU84c2xMbHM1bHItZERla1hHRWw3eW5HaTVUajdyejRVTHFXQUo3MTVVM0VaWTc3NU00UWtfRlU4TFg2VVpTRDdlbVRqa2xIX0ZwUzg?oc=5","sentiment":"POSITIVE","label":"偏利多","hits":["抗跌"]},{"date":"2026-12-11","title":"電子類股帶頭殺台股11日重挫2065點 台灣大強勢收漲1.19%","source":"理財周刊","link":"https://news.google.com/rss/articles/CBMib0FVX3lxTE0yR2hQell0SWJIZ2ZiNG9ZcnVOMXQ4NDZuWWZHQThZendVSGpqcl9IWEgtb3dEQVlnX3ZfWW85dFZTSWxsNml0dWxjUzlJUjVSTmhOcEpTRnM0TkJNdE55MFV1VFhlcVJISGp0TVp1UQ?oc=5","sentiment":"MIXED","label":"多空交錯","hits":["重挫","強勢","強勢收漲"]}]}],"ai_equity":500000,"ai_return_pct":0.0,"bench_equity":500000,"bench_return_pct":0.0,"pass_count":4}],"latest_radar":[{"code":"3045","name":"台灣大","market":"TWSE","asset_class":"TW_GENERAL_STOCK","sector":"電信防禦","trade_date":"2026-12-16","raw_open":131.0,"raw_high":132.5,"raw_low":129.0,"raw_close":129.5,"change_pct":-1.15,"pe":23.82,"dividend_yield":3.62,"ma20":125.25,"ma60":127.08,"above_ma20":true,"bias60_pct":1.9,"atr14_raw":3.86,"high_20d_raw":132.5,"avg_turnover_20d_twd":1490846059,"insti_5d_lots":4041,"latest_rev_yoy":19.7,"overall_status":"PASS","red_count":0,"unknown_count":0,"flags":[{"id":"RF_BIAS60","name":"防追高乖離","status":"PASS","summary":"季線乖離 +1.9%（上限 +15%）"},{"id":"RF_MA60_TREND","name":"站上季線","status":"PASS","summary":"站上季線 +1.9%"},{"id":"RF_LIQUIDITY","name":"成交活絡","status":"PASS","summary":"20日均額 14.9億"},{"id":"RF_CORE_PROFIT","name":"本業賺錢","status":"PASS","summary":"2026-09-30 營業利益 58.9億"},{"id":"RF_OCF_3Q","name":"現金流健康","status":"PASS","summary":"近 3 季現金流無連負"},{"id":"RF_REV_3M","name":"營收動能","status":"PASS","summary":"最新月營收 YoY +19.7%"}],"news":{"mood":"POSITIVE","mood_label":"新聞偏利多（利多 3 則／利空 0 則）","hard_veto":false,"score":3,"pos_count":3,"neg_count":0,"items":[{"date":"2026-12-10","title":"三大電信11月獲利出爐！台灣大併精誠每股賺0.9元近翻倍 登雙料獲利王","source":"Yahoo股市","link":"https://news.google.com/rss/articles/CBMivgNBVV95cUxQcWl2blM3QktVU25SdEFlTndGWm1WZ0RIa1JYY3hqNUZRdENsX3M3VmROZEFzVmNYbnM5YzFKcGU4S0NoNU9peTRheUxON21GWDZVWHBmSGQyOHEzWVp6bVVwRWtHdjhtNFV2Rk9PR2taZU01NlpMdUFPaGdSaGNHc25wRGl3M3ZiX3VuenRjYWp3R2k2UUhmNGZ2WnRUOWV4ZWFCdzVDc3B1VTNqR2RMRXF3RG5kZnQ2cXZBclh4LWlmc0w0OFZzYVd6ekdGdjc5TFhXTUN0WlRHYndGYWduLWI4WnMyVlV2UnF3eF9nNlNRdE5iMG1ObVZuUTFXVi1ScTNYQXU2aVkzakJuOEZYMjBoMkFyYnR1Y3h4M29iNUhqWjNGU21jSHF6RkFKLWJXVmoyeVoyZW90dlM3X1c1WWlhMllBSWxISFFudkdlN3pzdEh0ME9jRTVaSVZZQ04yQjc1Q0J3R09TVUtLbEdWTFZXaVAxNmJpSWJCcTF6NXVLUXMzNVZIdDY0bVk3NVNxdi1wRVgzU2tmam44NDFPWS1KLW84NjNSUzBQWG1yaGFYWkk3X3ZpazNBMVZSZw?oc=5","sentiment":"POSITIVE","label":"偏利多","hits":["翻倍","獲利王"]},{"date":"2026-12-11","title":"【最新消息】AI基建融資疑慮衝擊台股，中華電、台灣大等3檔電信股抗跌-起漲K線","source":"CMoney投資網誌","link":"https://news.google.com/rss/articles/CBMihAFBVV95cUxQTktMRWRMU3A1ZHZ2M2U3MUpYWXVVcTMwTXNXNjNlbnUzbVFXR3p1SDZUMWVBN3hROU84c2xMbHM1bHItZERla1hHRWw3eW5HaTVUajdyejRVTHFXQUo3MTVVM0VaWTc3NU00UWtfRlU4TFg2VVpTRDdlbVRqa2xIX0ZwUzg?oc=5","sentiment":"POSITIVE","label":"偏利多","hits":["抗跌"]},{"date":"2026-12-11","title":"電子類股帶頭殺台股11日重挫2065點 台灣大強勢收漲1.19%","source":"理財周刊","link":"https://news.google.com/rss/articles/CBMib0FVX3lxTE0yR2hQell0SWJIZ2ZiNG9ZcnVOMXQ4NDZuWWZHQThZendVSGpqcl9IWEgtb3dEQVlnX3ZfWW85dFZTSWxsNml0dWxjUzlJUjVSTmhOcEpTRnM0TkJNdE55MFV1VFhlcVJISGp0TVp1UQ?oc=5","sentiment":"MIXED","label":"多空交錯","hits":["重挫","強勢","強勢收漲"]},{"date":"2026-12-16","title":"台灣大(3045) 個股概覽 | 個股 - 股市","source":"CMoney","link":"https://news.google.com/rss/articles/CBMiU0FVX3lxTE1jalVKS1llMTExRnFaT083SEo4SlFwSnFzUVNKM05WTzluSUdnaGpSRGFlZmlSMERCZUhOZzFLSWdKaFp0SWtocllKSkM4dGVpbkhF?oc=5","sentiment":"NEUTRAL","label":"中性","hits":[]},{"date":"2026-12-10","title":"〈電信三雄財報〉台灣大受惠精誠併表11月獲利28億元年增近1倍 EPS 0.9元登獲利王","source":"鉅亨網","link":"https://news.google.com/rss/articles/CBMiT0FVX3lxTE5DT3V1RURqOU1jRDNId05qN1B0cHNVc3NzQWJUdzZJajdyUTlOaU5HdmVTXzZ0WDBCUTRhczVTYjhGcElvdVNwb3N0S3hfRkU?oc=5","sentiment":"POSITIVE","label":"偏利多","hits":["年增","受惠","獲利王"]}]}},{"code":"1216","name":"統一","market":"TWSE","asset_class":"TW_GENERAL_STOCK","sector":"食品防禦","trade_date":"2026-12-16","raw_open":77.6,"raw_high":79.5,"raw_low":76.9,"raw_close":77.4,"change_pct":-1.28,"pe":18.58,"dividend_yield":3.83,"ma20":77.41,"ma60":77.34,"above_ma20":false,"bias60_pct":0.08,"atr14_raw":1.8,"high_20d_raw":81.1,"avg_turnover_20d_twd":1116556763,"insti_5d_lots":2482,"latest_rev_yoy":6.4,"overall_status":"PASS","red_count":0,"unknown_count":0,"flags":[{"id":"RF_BIAS60","name":"防追高乖離","status":"PASS","summary":"季線乖離 +0.1%（上限 +15%）"},{"id":"RF_MA60_TREND","name":"站上季線","status":"PASS","summary":"站上季線 +0.1%"},{"id":"RF_LIQUIDITY","name":"成交活絡","status":"PASS","summary":"20日均額 11.2億"},{"id":"RF_CORE_PROFIT","name":"本業賺錢","status":"PASS","summary":"2026-09-30 營業利益 105.4億"},{"id":"RF_OCF_3Q","name":"現金流健康","status":"PASS","summary":"近 3 季現金流無連負"},{"id":"RF_REV_3M","name":"營收動能","status":"PASS","summary":"最新月營收 YoY +6.4%"}],"news":{"mood":"NEUTRAL","mood_label":"新聞中性（利多 1 則／利空 1 則）","hard_veto":false,"score":0,"pos_count":1,"neg_count":1,"items":[{"date":"2026-12-16","title":"【1216台股盤前】權值股遭提款、加權重挫926點，外資期現貨雙殺、投信同步調節逾200億，營收創高策略逆勢鎖定【麗臺】、【微端】、【騰輝電子-KY】｜豐雲學堂2026 年 12 月","source":"永豐金證券","link":"https://news.google.com/rss/articles/CBMi5gVBVV95cUxQVnJZYXRwQS05RDRYcS16RUhmV0Fpc2c3bm1fTjJCaDAxbUhLMXJsRHdMVHFiUTFEV1JwVW9jUVBEbVVqd0lmTEtILTRoR3diNUhIc1hTWk5QZHlZT1UtSkZ4NnNSekFKOFNqeGhtalZpeDBWVWoxU01FZ0RzZ0l3QUhybVpLbTRDUG9TNVJ0NHU5OWlpWVR1Um0zaHlFU2FBbnVZTmRtZVBHLWVZdnhydkNENTdEeG55UlNmZVFNOXo0WXhVOFI5d1YtYTZIWV9nZENnMDlBbkI2SlFqNHRIM1BGNnduZWRJcUR0N0xmRm9WQWtsd3AxUmJET1NmcTNSSWxhT0o5NXRtM21mRlNOSGRSOE1LWVpldUktdUhUdWd6VVNBT2xwY1BCME9TV05PeXlUbi1IU2JqWXU1YkJkT2NXMk92SDFJRnJPSzlLWHR0ME1GQlp5b0JHVWE5SDB1anBPVVBJeGF4NE9nWldNUnMwaHpkRklORV9vV19XUzlZT0FoSHRCVEszMEhvaFRPTDZBU3BRcGtIck93VGM4UEYySXRNQ1gxUkc5Y1Ruc2d4anY4bG1sVGZacW94RHgyNHMyMC16UDc2T3pRWUw2QmhsYVdyQW1Ja3JMc0p6cjlON1psUFJBOVZWYnpJcXRWRjBWVXZMLWUyWk85U3RYNWI3M1pRSm04N2I1MGpUVUV5YjNScGgtSFFaMDB5VzFTQXhFM2xRTkYzTVpEVDczYy13ZTBPLURXNnU1RWx0YVFxOHFtbEphTEFodHZ6dlAtY2JGdU9NbU85UGdVUmZnd2hZMjlpcjVMYjBMYUMxMTR4VzBzSE9QT1diZWlxdEdURXpLQldIWHR0VmJSZFFqZUhydzBOcUQwbDhTOXV6bk5CTU5vdGE3bjN6QTlwT2dTYjdJNHZ4eHdkdnowSHZrQXp6OEhOcUxqbDBINGRYSnZQUGhfNS1PS0V2M2VXUTZBcHZDeGNB?oc=5","sentiment":"NEGATIVE","label":"偏利空","hits":["重挫","提款"]},{"date":"2026-12-15","title":"00981A是什麼？主動統一台股增長ETF配息、成分股、優缺點一次看－ETF指南","source":"商業周刊","link":"https://news.google.com/rss/articles/CBMiZkFVX3lxTE4xUHZEMHBwVDUweHExSC00R09helQ0MXY2eDVoSGpKal83T1g4YTJSSDRFR1BzanhKNVZvODg1eWFXVlB5MFM1SXVMZ01hZVBzWUZiZ1ZIWENqZkg0ZW1yaUlTMWVidw?oc=5","sentiment":"POSITIVE","label":"偏利多","hits":["配息"]},{"date":"2026-12-14","title":"台股何時重返多頭？ 統一投信總經理董永寬這樣說","source":"自由財經","link":"https://news.google.com/rss/articles/CBMiX0FVX3lxTE1LbWxCREY0Mk5DUVh4MHJNT3A4T1RScHVzV3RaaVc1a1BmbkZoMVlHWnlyV3JYTmozcnNnWU5NQVlxSExWNWpVamVmNVNfVktqbDZmZS1iNXEzWVBkNlY40gFkQVVfeXFMTS1pRklUT2E1UXZTT1loeklIRDdjME5qUmNMMXA4MDF1UzlvbXRTMzByRWdRMHhXVHJoZ1g1NDFGMjRrb0tEV1hramx3Y01OcXlpWkNMVHRDeWxNc084b0RuUjBKUA?oc=5","sentiment":"NEUTRAL","label":"中性","hits":[]},{"date":"2026-12-14","title":"掩護性買權ETF成新顯學統一台股千里馬1/4開募| 證券","source":"中央社 CNA","link":"https://news.google.com/rss/articles/CBMiXkFVX3lxTFB4d1ZGOHFFeG5ndm9ma0Y1NVQ4V2g2VkhEZG5ZZl9zUndFTkFFUzNST3JQeVFkVVhqcE5QQ2tKQnR3ck5rRWVINUYxdXFRRGpIN0JWMlZUSk1zYlNzaWc?oc=5","sentiment":"NEUTRAL","label":"中性","hits":[]},{"date":"2026-12-14","title":"「AI只是降到舒服一點的溫度！」統一投信總座：台股明年1月有望築底翻身","source":"Yahoo股市","link":"https://news.google.com/rss/articles/CBMi3wNBVV95cUxPN3BmcWNNMUpQUkJuRHdIYVpCWHM5eTRHMXZiYm54SzFjMmtlcmRjT0RVZ2RHa29PZUFwWHlXb0htTTgyUlVQWERvcU52Nm9Zc2stRmJoeV9hUXFxZEVYQTB0Z2JqbXR4V25oYjRaU3ZneHZfMTBYSmdCQmpHOEdVRjQ5cTg4cGliaEE0cVRsLS02RkRFNTlZOWlZQ29LY3NPZ1RPQkpDNFo1YUFkd1VYV0pXNEdOSXdwQnRNdjczb3VrMG5PSE9QNVpCWnJMX1ZoWVl5RElpLTdvYlFsUmhNbzdlcURKX1NiSU8tMU9ZU2J5VFhNVTBrRTgzLS1lRElsTjdoenMteEROaHFkTE9CandzcHN4UXNnTzlfOVgzWGphclFfajlPWTFTYTFkU0t6UHBOZFBtcE1uekJyd3FNRmFMbURUa3pwREdFMDlzNnR1cmZ0NTNDWExPejAzcFN1NDV4VS10VkZ3S1BLLXRwYTVEYmdlVGpsVndCVjFmR1FHUE5Ia3pUbE5jVURhZHdvc1gwY2NKVTYzUjNSNG4wYjhteFhMT2daU1dIaUV3Y2twbTRMTmRTMXJaYmFQREp4R1dnN2tFSkp6c2I1ZGpSc0U4QmhLbklKTHJpYzhydw?oc=5","sentiment":"NEUTRAL","label":"中性","hits":[]}]}},{"code":"2412","name":"中華電","market":"TWSE","asset_class":"TW_GENERAL_STOCK","sector":"電信防禦","trade_date":"2026-12-16","raw_open":172.5,"raw_high":174.5,"raw_low":171.5,"raw_close":173.5,"change_pct":0.58,"pe":31.65,"dividend_yield":3.01,"ma20":165.6,"ma60":157.72,"above_ma20":true,"bias60_pct":10.01,"atr14_raw":3.96,"high_20d_raw":174.5,"avg_turnover_20d_twd":4879036368,"insti_5d_lots":16836,"latest_rev_yoy":8.8,"overall_status":"PASS","red_count":0,"unknown_count":0,"flags":[{"id":"RF_BIAS60","name":"防追高乖離","status":"PASS","summary":"季線乖離 +10.0%（上限 +15%）"},{"id":"RF_MA60_TREND","name":"站上季線","status":"PASS","summary":"站上季線 +10.0%"},{"id":"RF_LIQUIDITY","name":"成交活絡","status":"PASS","summary":"20日均額 48.8億"},{"id":"RF_CORE_PROFIT","name":"本業賺錢","status":"PASS","summary":"2026-09-30 營業利益 153.8億"},{"id":"RF_OCF_3Q","name":"現金流健康","status":"PASS","summary":"近 3 季現金流無連負"},{"id":"RF_REV_3M","name":"營收動能","status":"PASS","summary":"最新月營收 YoY +8.8%"}],"news":{"mood":"NEGATIVE","mood_label":"新聞偏空避雷（利空 1 則／利多 0 則）","hard_veto":true,"score":-2,"pos_count":0,"neg_count":1,"items":[{"date":"2026-12-15","title":"中華電（2412）做什麼？電信龍頭為何股價再度創高？AI資料中心、資產活化、新創布局全解析｜股市話題","source":"永豐金證券","link":"https://news.google.com/rss/articles/CBMiywRBVV95cUxOa3Q3WF8zcktqM19TTmNwX1RJWGdTdFRBOVpXODA2WGh3UjZzbDdHUHJ1d24yMkg5RG04SjNFTG1xcVZrb0tTRXNVdlAtR0JSQXdtSVhpM293MnJ4VUJUSTQyVkliY0Zwb1FFQnAyWVM1UG1FSzh5TUpyYTk3N2Y3S0t6azlGckRIVXA5UjhqUE5yMkVqR05TdU9QZ3NHcXBWQm1PLVdlUDlrcER3b3kyQmYwNHl5dnB3UjFDNGJZOFYxS1VjVnFtZEJiT0Z6Z0RXVGRuSVpxNk5BY0UyR182VXdGa3RUaGl6dTVnQXRfTU96OEVjN3RkNzZ2cExMLUxYR2hyX3dMRXZxRDNRMWlxdVVURHNTVEM4MkplX3FPa0FHY2VrNWlpOUFIM1FDd3V0NWdsaWZwTnE3ODMtZXBmd1BVdkFPSmNSNzZnSHVrdktDOGt5eFZ0ekctMmpxSG9KbVBVRTZnNGtEc3Myb1p0aHVFY0FyaUV1blBJbXEtakV0bk9iVGhBSnZYUDFVQXJSVUl0YlA2endVdVRWSzlKejJfQjJIWjB5ZVowOTNTaTVyNG96TTdtdG9zRkxDZUtFWWEyMmNSdzRnV3dpaGlNeU10ZXhOZFljcWVGX0tnS0VLYXZ5ak1KZGRRWkp1aFF4ZXA1SUhjQTAwcU0yTlRjRFZ4aFdiel9CeU8tNzQ4Y2VNb2hBZTJ2QmoxUXJNY1dfOHN0SGI2SzREZlktY1VGNUU0bGxGZERlM3NZS18wUkd5TGk0ZGt0V1o0Zw?oc=5","sentiment":"NEUTRAL","label":"中性","hits":[]},{"date":"2026-12-14","title":"【即時新聞】中華電無懼台股震盪平歷史高價171元！11月營收穩健成長","source":"CMoney投資網誌","link":"https://news.google.com/rss/articles/CBMikAFBVV95cUxNQkJMT2piemE3LU9uQ3RPSm9iMGhPV2UyRFNQQU1MQnFvTGlzYWpuQnpVNkQ3Q0gtN1lHX3RIbTduTGdRRkZublc2a2pkVDc0QXI2SjczVDJzLVoxUVo2QjRvY1lGZEtnWVQwdTFtOGZfaHBxenJ4eUd1VHJiUThaSEs4VGRnYVgyUllISnpzNmE?oc=5","sentiment":"NEUTRAL","label":"中性","hits":[]},{"date":"2026-12-13","title":"16檔面面俱到股 中華電、統一等作帳行情再衝一波","source":"UDN","link":"https://news.google.com/rss/articles/CBMiUEFVX3lxTE15NDFCSXVhdFA5VUVvcTRLdUZhMGxqSEZMZG11T2hwak5jX3V1Y2xhSjJCeW0tYU9Ca0xQNS1hRkUxOUNBZzN6MkRXRVRfSFE30gFWQVVfeXFMTXFYOFJPMjVYYkFqTm5ZT2NmLUJPUkU4RGdWSlluS2RjQWREaDFaTXpITDBGOXdtUEM3djZUUGJmT0FVUkRuSUkzYmJxTXUxR2diRVBTdHc?oc=5","sentiment":"NEUTRAL","label":"中性","hits":[]},{"date":"2026-12-15","title":"【即時新聞】台股賣壓重挫之際！中華電發揮避險優勢逆勢上漲2%創下172.5元天價","source":"CMoney","link":"https://news.google.com/rss/articles/CBMiWEFVX3lxTE1pcFZiZUNRb0lyUzRveDJEM0YzcEdJVHFmRDlSMHh6NGo0Tkdub3g0VHB1VXhCZVhScWJGSXk2Z0ZXMW1qaVlWRVo4MFdOU29MYUNwY0VTcXc?oc=5","sentiment":"NEGATIVE","label":"偏利空","hits":["重挫"]},{"date":"2026-12-15","title":"電信三雄撐台股！中華電股價創新高 中華資安也破紀錄","source":"中時新聞網","link":"https://news.google.com/rss/articles/CBMibkFVX3lxTFB3TmtSY1FrTk5vdkw5T0toTG9MVF8yQ1pxSWFvbWhIdjlzcGl6d2N2NFdYT29zM2tYNTRUb1lDWUdfN0VFV0V1YmxpSEpNc1pvQVVPZG4xNlhEY0hFRkVHTEhFcG5JekFvZHdodGdn?oc=5","sentiment":"NEUTRAL","label":"中性","hits":[]}]}},{"code":"3293","name":"鈊象","market":"TPEX","asset_class":"TW_GENERAL_STOCK","sector":"數位文創","trade_date":"2026-12-16","raw_open":789.0,"raw_high":814.0,"raw_low":769.0,"raw_close":797.0,"change_pct":1.01,"pe":17.39,"dividend_yield":4.52,"ma20":795.5,"ma60":784.93,"above_ma20":true,"bias60_pct":1.54,"atr14_raw":26.5,"high_20d_raw":843.0,"avg_turnover_20d_twd":1591357160,"insti_5d_lots":356,"latest_rev_yoy":20.4,"overall_status":"PASS","red_count":0,"unknown_count":0,"flags":[{"id":"RF_BIAS60","name":"防追高乖離","status":"PASS","summary":"季線乖離 +1.5%（上限 +15%）"},{"id":"RF_MA60_TREND","name":"站上季線","status":"PASS","summary":"站上季線 +1.5%"},{"id":"RF_LIQUIDITY","name":"成交活絡","status":"PASS","summary":"20日均額 15.9億"},{"id":"RF_CORE_PROFIT","name":"本業賺錢","status":"PASS","summary":"2026-09-30 營業利益 41.6億"},{"id":"RF_OCF_3Q","name":"現金流健康","status":"PASS","summary":"近 3 季現金流無連負"},{"id":"RF_REV_3M","name":"營收動能","status":"PASS","summary":"最新月營收 YoY +20.4%"}],"news":{"mood":"NEGATIVE","mood_label":"新聞偏空避雷（利空 1 則／利多 0 則）","hard_veto":true,"score":-2,"pos_count":0,"neg_count":1,"items":[{"date":"2026-12-15","title":"鈊象（3293）：真正難以複製的，可能不是遊戲本身","source":"CMoney","link":"https://news.google.com/rss/articles/CBMiWEFVX3lxTE5QSFlWVWp5OTlrdlpwYTJlcFNBd3NBN1FHSVFXWmNEeXpjSHFQTkhjVWJveEdfaHVkTVRIZmx1TmYtSm5NTzR6cjJWZFBhRmxqRFpZQmhfOEs?oc=5","sentiment":"NEUTRAL","label":"中性","hits":[]},{"date":"2026-12-16","title":"162萬股民快看！00919換股8進8出「這2檔記憶體」新入列 瑞昱、中信金、鈊象等遭剔除","source":"Yahoo股市","link":"https://news.google.com/rss/articles/CBMi0wJBVV95cUxNdk9KMHJfaWFROWxyREJDdWVmbkwwaFpab1pEM3ZRQlRZYTFSSEFPVVJEMmxvNWpOZEhGaEdtR3JLQTI0eUhNY3VJQURwbVNpM2lHX25fRkEyR09nQ0FiV1RpY0lWV2lmVzg3cmh3QmFEZTkzemEtd3lUVXRYODkyaDBkTzNJZ2t5QTBVR1pXWTlsb3BxbzJZMUtMaTNwMlFrN1VvcWNTaGZTQm5xdEQ2emJKTTFvTWJKZ1RndXdLVE1CR0pEb1hkWkxIRHc2YnBxemFxZlp0V3NfeTM4emV4Mm53bURrMHZCOGxLUndmTjkxNEtfM3AxcDJIS19GX2tGc0g5c3pCOU5oNXNISEdqR01XaWkzcEZ4a1BNSi00MjdFdlhfSkRZY1lDYl8zaFZPR0RCUkRod25NVU5DOF9JcHc1LUlvRDZORG96MTBvZUdOa28?oc=5","sentiment":"NEGATIVE","label":"偏利空","hits":["遭剔除"]},{"date":"2026-12-16","title":"3293 鈊象- 【12/16盤後】09:00 發出起漲訊號的《鈊象》，收盤 +1.01% - 股市爆料同學會","source":"CMoney","link":"https://news.google.com/rss/articles/CBMiWEFVX3lxTE4zRVM4NlE3VWRVTkFZVjkxNm9UUGlWYmxNQk5qNzRGSC1sUDBLVWxQeTMyMWVodGxrMTlQaUhnS3d2NmppYzR1VXNvUWU2TmdRWG9LbUlzbWY?oc=5","sentiment":"NEUTRAL","label":"中性","hits":[]},{"date":"2026-12-11","title":"3293 鈊象- 今年的大跌，我都在偷笑。 - 股市爆料同學會","source":"CMoney","link":"https://news.google.com/rss/articles/CBMiWEFVX3lxTE5pOERJVWlWMEVKckNNT2JITnB4UGlQaXQ3dy1aNHJlRE9PcnQ3YmdKbVpfVG9acUtkNE55aTU5R3o0LWlZUHd3OEJCWjQtdHBObldKWVliclc?oc=5","sentiment":"NEUTRAL","label":"中性","hits":[]},{"date":"2026-12-12","title":"3293 鈊象- 《鈊象》12/11 誰在大買？【台灣摩根士丹利】買超693 張居冠 - 股市爆料同學會","source":"CMoney","link":"https://news.google.com/rss/articles/CBMiWEFVX3lxTFBvbS11UFczal9DYXRjY2hVT1RqZE1ZRmU0b3BLdzVBSERSWWJXSV94Tjc1c09QWmd5NlNlNjZXdk8wWUpGNTJmVWI5TFVrOUQzTGhSX212b3A?oc=5","sentiment":"NEUTRAL","label":"中性","hits":[]}]}},{"code":"2382","name":"廣達","market":"TWSE","asset_class":"TW_GENERAL_STOCK","sector":"AI伺服器","trade_date":"2026-12-16","raw_open":255.5,"raw_high":268.0,"raw_low":253.5,"raw_close":264.0,"change_pct":2.13,"pe":10.55,"dividend_yield":6.03,"ma20":268.18,"ma60":300.07,"above_ma20":false,"bias60_pct":-12.02,"atr14_raw":8.32,"high_20d_raw":284.5,"avg_turnover_20d_twd":3114155709,"insti_5d_lots":6555,"latest_rev_yoy":91.9,"overall_status":"RED_FLAG","red_count":1,"unknown_count":0,"flags":[{"id":"RF_BIAS60","name":"防追高乖離","status":"PASS","summary":"季線乖離 -12.0%（上限 +15%）"},{"id":"RF_MA60_TREND","name":"站上季線","status":"RED_FLAG","summary":"跌破季線（暫不接落刀）"},{"id":"RF_LIQUIDITY","name":"成交活絡","status":"PASS","summary":"20日均額 31.1億"},{"id":"RF_CORE_PROFIT","name":"本業賺錢","status":"PASS","summary":"2026-09-30 營業利益 322.0億"},{"id":"RF_OCF_3Q","name":"現金流健康","status":"PASS","summary":"近 3 季現金流無連負"},{"id":"RF_REV_3M","name":"營收動能","status":"PASS","summary":"最新月營收 YoY +91.9%"}],"news":{"mood":"POSITIVE","mood_label":"新聞偏利多（利多 1 則／利空 0 則）","hard_veto":false,"score":1,"pos_count":1,"neg_count":0,"items":[{"date":"2026-12-14","title":"台股強彈997點急下墜！江國中揭「持股4級淘汰術」 鴻海、廣達等老AI被點名","source":"Yahoo股市","link":"https://news.google.com/rss/articles/CBMirANBVV95cUxORzRzUGFvakkxT0dHbVdMcGw4dVJxMDFibXhrWVZ0QlBvRERpR2ZoN2tRZ2htcTB2dWN6ZDJ1Z0U5bWdBaXJaLU93UkZfNHhDMnpwWTdGRktyTFFNLU5Lal9ZaVVEUnF4UW5zWGlzZEhSTmcwZmZhR09PcGYzT01jTmF6a0Z1LUpycmxUWEx3QV9BRXpPR0pidmRtaDdyRFdYWDI2T3NiQXdLZ3hRNWRTWUtRRjB6ak1XOTFoSk5RM1BJT0N2Uks3bE11aVdvTUJmak1ZYTNIUnhfZV81UVIxWGNNZXZ5S2tfM1VxNE9JLTV1U3Ewb1VHVFZWdVlzR28yWjF1T29qa1ZhQk9xN1dsYVJZdUFaSHRhRl95RDRfdDV2V1E5QXIwSUxTR0xhTWRZekE3MFhVLUtuMGVoVTJkYm9aS0JsQlNKTTF2MjhpcVRRbzItN3VaQnNMbDFQdEFCYjdMY2RmU1hnemRSei1uSFFFOGxONE40QlRFUW1xa0dGbVR4YjJwQjNDNE9PTV9HUjl0REtGREJxbUt1TjROZjQ4d0F2VnZmTWU3UA?oc=5","sentiment":"NEUTRAL","label":"中性","hits":[]},{"date":"2026-12-10","title":"廣達、中鋼等10檔營收連增股 法人力挺 | 市場焦點 | 證券","source":"經濟日報","link":"https://news.google.com/rss/articles/CBMiWkFVX3lxTE9ERU1IdE8yM096QWhyRmNhQXRGcUtUUmpjVEJfc1U2cnhOSk1CN3VLa25wVGpPc1cxOTNSTWxGTGZsYTdlTU9kNUJEMjF5TU14SFY3QVNRZ3R4QQ?oc=5","sentiment":"NEUTRAL","label":"中性","hits":[]},{"date":"2026-12-15","title":"2382 廣達- 【即時新聞】廣達11月筆電出貨達標符合預期，大摩維持優於大盤評等！ - 股市爆料同學會","source":"CMoney","link":"https://news.google.com/rss/articles/CBMiWEFVX3lxTE0xZnR0VTlsS2xYMGFENlMydTFrR05pTzhibmZxM3Y2ZW44VEN3MVRXeFM4X0F0TlBPWkkyQVZReFdpemJNeFVTX242TURqcTd6YlA1YWVIbkU?oc=5","sentiment":"NEUTRAL","label":"中性","hits":[]},{"date":"2026-12-10","title":"AI伺服器帶動營收近翻倍緯創、廣達獲利走勢卻大不同","source":"鉅亨網","link":"https://news.google.com/rss/articles/CBMiT0FVX3lxTFBPRk55U2FWLTRJT0s4ZEFxdG1wcjFpYzE0a0JFSGhjcVF1MVFvLWtsV0dlakVLdV9JN1VJUjJ1SGw4ZGVXbl9WMTZ4VnJSYXc?oc=5","sentiment":"POSITIVE","label":"偏利多","hits":["翻倍"]},{"date":"2026-12-15","title":"1表看》鴻海、廣達、緯穎、技嘉…5大伺服器股明年獲利誰最猛？法人5選2揭「大者恆大」趨勢 - 上市櫃","source":"旺得富理財網","link":"https://news.google.com/rss/articles/CBMiakFVX3lxTE15cnBESU5WWTJ6a1dKX01udTNsMmhBYzRyMmI0dG1xVE9YVEhmUnpHWlhoUjN1amNyY1JseFRLcFl6QTI0akR0bVIwMGpQYWJTdTJQaUtaaDZnTHFBRmYyZnFVcXJPUl85Znc?oc=5","sentiment":"NEUTRAL","label":"中性","hits":[]}]}},{"code":"2002","name":"中鋼","market":"TWSE","asset_class":"TW_GENERAL_STOCK","sector":"鋼鐵工業","trade_date":"2026-12-16","raw_open":16.95,"raw_high":17.0,"raw_low":16.7,"raw_close":16.95,"change_pct":0.0,"pe":423.75,"dividend_yield":0.88,"ma20":17.38,"ma60":18.46,"above_ma20":false,"bias60_pct":-8.18,"atr14_raw":0.41,"high_20d_raw":18.45,"avg_turnover_20d_twd":580540829,"insti_5d_lots":-15055,"latest_rev_yoy":26.4,"overall_status":"RED_FLAG","red_count":1,"unknown_count":0,"flags":[{"id":"RF_BIAS60","name":"防追高乖離","status":"PASS","summary":"季線乖離 -8.2%（上限 +15%）"},{"id":"RF_MA60_TREND","name":"站上季線","status":"RED_FLAG","summary":"跌破季線（暫不接落刀）"},{"id":"RF_LIQUIDITY","name":"成交活絡","status":"PASS","summary":"20日均額 5.8億"},{"id":"RF_CORE_PROFIT","name":"本業賺錢","status":"PASS","summary":"2026-09-30 營業利益 15.0億"},{"id":"RF_OCF_3Q","name":"現金流健康","status":"PASS","summary":"近 3 季現金流無連負"},{"id":"RF_REV_3M","name":"營收動能","status":"PASS","summary":"最新月營收 YoY +26.4%"}],"news":{"mood":"NEUTRAL","mood_label":"未過排雷略過新聞","hard_veto":false,"score":0,"pos_count":0,"neg_count":0,"items":[]}},{"code":"2303","name":"聯電","market":"TWSE","asset_class":"TW_GENERAL_STOCK","sector":"半導體","trade_date":"2026-12-16","raw_open":78.5,"raw_high":82.8,"raw_low":75.3,"raw_close":82.6,"change_pct":3.64,"pe":11.77,"dividend_yield":3.27,"ma20":88.09,"ma60":114.66,"above_ma20":false,"bias60_pct":-27.96,"atr14_raw":4.99,"high_20d_raw":99.2,"avg_turnover_20d_twd":10746867345,"insti_5d_lots":25596,"latest_rev_yoy":17.5,"overall_status":"RED_FLAG","red_count":1,"unknown_count":0,"flags":[{"id":"RF_BIAS60","name":"防追高乖離","status":"PASS","summary":"季線乖離 -28.0%（上限 +15%）"},{"id":"RF_MA60_TREND","name":"站上季線","status":"RED_FLAG","summary":"跌破季線（暫不接落刀）"},{"id":"RF_LIQUIDITY","name":"成交活絡","status":"PASS","summary":"20日均額 107.5億"},{"id":"RF_CORE_PROFIT","name":"本業賺錢","status":"PASS","summary":"2026-09-30 營業利益 186.4億"},{"id":"RF_OCF_3Q","name":"現金流健康","status":"PASS","summary":"近 3 季現金流無連負"},{"id":"RF_REV_3M","name":"營收動能","status":"PASS","summary":"最新月營收 YoY +17.5%"}],"news":{"mood":"NEUTRAL","mood_label":"未過排雷略過新聞","hard_veto":false,"score":0,"pos_count":0,"neg_count":0,"items":[]}},{"code":"2308","name":"台達電","market":"TWSE","asset_class":"TW_GENERAL_STOCK","sector":"電子零組件","trade_date":"2026-12-16","raw_open":916.0,"raw_high":980.0,"raw_low":870.0,"raw_close":971.0,"change_pct":5.66,"pe":27.6,"dividend_yield":1.26,"ma20":1059.5,"ma60":1401.67,"above_ma20":false,"bias60_pct":-30.73,"atr14_raw":79.07,"high_20d_raw":1305.0,"avg_turnover_20d_twd":19438509605,"insti_5d_lots":-4805,"latest_rev_yoy":42.4,"overall_status":"RED_FLAG","red_count":1,"unknown_count":0,"flags":[{"id":"RF_BIAS60","name":"防追高乖離","status":"PASS","summary":"季線乖離 -30.7%（上限 +15%）"},{"id":"RF_MA60_TREND","name":"站上季線","status":"RED_FLAG","summary":"跌破季線（暫不接落刀）"},{"id":"RF_LIQUIDITY","name":"成交活絡","status":"PASS","summary":"20日均額 194.4億"},{"id":"RF_CORE_PROFIT","name":"本業賺錢","status":"PASS","summary":"2026-09-30 營業利益 326.2億"},{"id":"RF_OCF_3Q","name":"現金流健康","status":"PASS","summary":"近 3 季現金流無連負"},{"id":"RF_REV_3M","name":"營收動能","status":"PASS","summary":"最新月營收 YoY +42.4%"}],"news":{"mood":"NEUTRAL","mood_label":"未過排雷略過新聞","hard_veto":false,"score":0,"pos_count":0,"neg_count":0,"items":[]}},{"code":"2327","name":"國巨","market":"TWSE","asset_class":"TW_GENERAL_STOCK","sector":"電子零組件","trade_date":"2026-12-16","raw_open":321.5,"raw_high":339.0,"raw_low":301.0,"raw_close":336.5,"change_pct":1.97,"pe":18.79,"dividend_yield":1.82,"ma20":347.15,"ma60":461.58,"above_ma20":false,"bias60_pct":-27.1,"atr14_raw":27.68,"high_20d_raw":416.0,"avg_turnover_20d_twd":13731488104,"insti_5d_lots":-3243,"latest_rev_yoy":47.0,"overall_status":"RED_FLAG","red_count":1,"unknown_count":0,"flags":[{"id":"RF_BIAS60","name":"防追高乖離","status":"PASS","summary":"季線乖離 -27.1%（上限 +15%）"},{"id":"RF_MA60_TREND","name":"站上季線","status":"RED_FLAG","summary":"跌破季線（暫不接落刀）"},{"id":"RF_LIQUIDITY","name":"成交活絡","status":"PASS","summary":"20日均額 137.3億"},{"id":"RF_CORE_PROFIT","name":"本業賺錢","status":"PASS","summary":"2026-09-30 營業利益 146.0億"},{"id":"RF_OCF_3Q","name":"現金流健康","status":"PASS","summary":"近 3 季現金流無連負"},{"id":"RF_REV_3M","name":"營收動能","status":"PASS","summary":"最新月營收 YoY +47.0%"}],"news":{"mood":"NEUTRAL","mood_label":"未過排雷略過新聞","hard_veto":false,"score":0,"pos_count":0,"neg_count":0,"items":[]}},{"code":"2345","name":"智邦","market":"TWSE","asset_class":"TW_GENERAL_STOCK","sector":"網通設備","trade_date":"2026-12-16","raw_open":1560.0,"raw_high":1730.0,"raw_low":1490.0,"raw_close":1700.0,"change_pct":7.26,"pe":21.7,"dividend_yield":0.95,"ma20":1547.83,"ma60":1689.94,"above_ma20":true,"bias60_pct":0.6,"atr14_raw":147.32,"high_20d_raw":1770.0,"avg_turnover_20d_twd":9577230739,"insti_5d_lots":37,"latest_rev_yoy":106.6,"overall_status":"RED_FLAG","red_count":1,"unknown_count":0,"flags":[{"id":"RF_BIAS60","name":"防追高乖離","status":"PASS","summary":"季線乖離 +0.6%（上限 +15%）"},{"id":"RF_MA60_TREND","name":"站上季線","status":"PASS","summary":"站上季線 +0.6%"},{"id":"RF_LIQUIDITY","name":"成交活絡","status":"PASS","summary":"20日均額 95.8億"},{"id":"RF_CORE_PROFIT","name":"本業賺錢","status":"PASS","summary":"2026-09-30 營業利益 161.2億"},{"id":"RF_OCF_3Q","name":"現金流健康","status":"RED_FLAG","summary":"連 3 季營業現金流為負"},{"id":"RF_REV_3M","name":"營收動能","status":"PASS","summary":"最新月營收 YoY +106.6%"}],"news":{"mood":"NEUTRAL","mood_label":"未過排雷略過新聞","hard_veto":false,"score":0,"pos_count":0,"neg_count":0,"items":[]}},{"code":"2357","name":"華碩","market":"TWSE","asset_class":"TW_GENERAL_STOCK","sector":"電腦及週邊","trade_date":"2026-12-16","raw_open":709.0,"raw_high":749.0,"raw_low":700.0,"raw_close":737.0,"change_pct":3.37,"pe":8.56,"dividend_yield":5.89,"ma20":777.1,"ma60":883.43,"above_ma20":false,"bias60_pct":-16.58,"atr14_raw":32.86,"high_20d_raw":840.0,"avg_turnover_20d_twd":2784127095,"insti_5d_lots":1825,"latest_rev_yoy":43.6,"overall_status":"RED_FLAG","red_count":2,"unknown_count":0,"flags":[{"id":"RF_BIAS60","name":"防追高乖離","status":"PASS","summary":"季線乖離 -16.6%（上限 +15%）"},{"id":"RF_MA60_TREND","name":"站上季線","status":"RED_FLAG","summary":"跌破季線（暫不接落刀）"},{"id":"RF_LIQUIDITY","name":"成交活絡","status":"PASS","summary":"20日均額 27.8億"},{"id":"RF_CORE_PROFIT","name":"本業賺錢","status":"PASS","summary":"2026-09-30 營業利益 232.8億"},{"id":"RF_OCF_3Q","name":"現金流健康","status":"RED_FLAG","summary":"連 3 季營業現金流為負"},{"id":"RF_REV_3M","name":"營收動能","status":"PASS","summary":"最新月營收 YoY +43.6%"}],"news":{"mood":"NEUTRAL","mood_label":"未過排雷略過新聞","hard_veto":false,"score":0,"pos_count":0,"neg_count":0,"items":[]}},{"code":"2376","name":"技嘉","market":"TWSE","asset_class":"TW_GENERAL_STOCK","sector":"AI伺服器","trade_date":"2026-12-16","raw_open":202.0,"raw_high":221.5,"raw_low":200.5,"raw_close":221.5,"change_pct":8.58,"pe":5.84,"dividend_yield":5.88,"ma20":250.6,"ma60":310.77,"above_ma20":false,"bias60_pct":-28.73,"atr14_raw":14.14,"high_20d_raw":278.0,"avg_turnover_20d_twd":2116501605,"insti_5d_lots":4451,"latest_rev_yoy":104.9,"overall_status":"RED_FLAG","red_count":2,"unknown_count":0,"flags":[{"id":"RF_BIAS60","name":"防追高乖離","status":"PASS","summary":"季線乖離 -28.7%（上限 +15%）"},{"id":"RF_MA60_TREND","name":"站上季線","status":"RED_FLAG","summary":"跌破季線（暫不接落刀）"},{"id":"RF_LIQUIDITY","name":"成交活絡","status":"PASS","summary":"20日均額 21.2億"},{"id":"RF_CORE_PROFIT","name":"本業賺錢","status":"PASS","summary":"2026-09-30 營業利益 128.4億"},{"id":"RF_OCF_3Q","name":"現金流健康","status":"RED_FLAG","summary":"連 3 季營業現金流為負"},{"id":"RF_REV_3M","name":"營收動能","status":"PASS","summary":"最新月營收 YoY +104.9%"}],"news":{"mood":"NEUTRAL","mood_label":"未過排雷略過新聞","hard_veto":false,"score":0,"pos_count":0,"neg_count":0,"items":[]}},{"code":"2379","name":"瑞昱","market":"TWSE","asset_class":"TW_GENERAL_STOCK","sector":"半導體","trade_date":"2026-12-16","raw_open":618.0,"raw_high":680.0,"raw_low":607.0,"raw_close":669.0,"change_pct":6.36,"pe":21.74,"dividend_yield":3.97,"ma20":697.85,"ma60":737.52,"above_ma20":false,"bias60_pct":-9.29,"atr14_raw":37.79,"high_20d_raw":765.0,"avg_turnover_20d_twd":2911266303,"insti_5d_lots":-612,"latest_rev_yoy":55.1,"overall_status":"RED_FLAG","red_count":1,"unknown_count":0,"flags":[{"id":"RF_BIAS60","name":"防追高乖離","status":"PASS","summary":"季線乖離 -9.3%（上限 +15%）"},{"id":"RF_MA60_TREND","name":"站上季線","status":"RED_FLAG","summary":"跌破季線（暫不接落刀）"},{"id":"RF_LIQUIDITY","name":"成交活絡","status":"PASS","summary":"20日均額 29.1億"},{"id":"RF_CORE_PROFIT","name":"本業賺錢","status":"PASS","summary":"2026-09-30 營業利益 41.4億"},{"id":"RF_OCF_3Q","name":"現金流健康","status":"PASS","summary":"近 3 季現金流無連負"},{"id":"RF_REV_3M","name":"營收動能","status":"PASS","summary":"最新月營收 YoY +55.1%"}],"news":{"mood":"NEUTRAL","mood_label":"未過排雷略過新聞","hard_veto":false,"score":0,"pos_count":0,"neg_count":0,"items":[]}},{"code":"2383","name":"台光電","market":"TWSE","asset_class":"TW_GENERAL_STOCK","sector":"電子零組件","trade_date":"2026-12-16","raw_open":3550.0,"raw_high":3800.0,"raw_low":3265.0,"raw_close":3775.0,"change_pct":6.34,"pe":38.03,"dividend_yield":0.7,"ma20":3743.0,"ma60":4483.75,"above_ma20":true,"bias60_pct":-15.81,"atr14_raw":333.57,"high_20d_raw":4815.0,"avg_turnover_20d_twd":18981556929,"insti_5d_lots":-165,"latest_rev_yoy":226.1,"overall_status":"RED_FLAG","red_count":1,"unknown_count":0,"flags":[{"id":"RF_BIAS60","name":"防追高乖離","status":"PASS","summary":"季線乖離 -15.8%（上限 +15%）"},{"id":"RF_MA60_TREND","name":"站上季線","status":"RED_FLAG","summary":"跌破季線（暫不接落刀）"},{"id":"RF_LIQUIDITY","name":"成交活絡","status":"PASS","summary":"20日均額 189.8億"},{"id":"RF_CORE_PROFIT","name":"本業賺錢","status":"PASS","summary":"2026-09-30 營業利益 186.9億"},{"id":"RF_OCF_3Q","name":"現金流健康","status":"PASS","summary":"近 3 季現金流無連負"},{"id":"RF_REV_3M","name":"營收動能","status":"PASS","summary":"最新月營收 YoY +226.1%"}],"news":{"mood":"NEUTRAL","mood_label":"未過排雷略過新聞","hard_veto":false,"score":0,"pos_count":0,"neg_count":0,"items":[]}},{"code":"2454","name":"聯發科","market":"TWSE","asset_class":"TW_GENERAL_STOCK","sector":"半導體","trade_date":"2026-12-16","raw_open":3310.0,"raw_high":3590.0,"raw_low":3165.0,"raw_close":3510.0,"change_pct":4.62,"pe":53.96,"dividend_yield":1.59,"ma20":3723.0,"ma60":4120.17,"above_ma20":false,"bias60_pct":-14.81,"atr14_raw":254.64,"high_20d_raw":4300.0,"avg_turnover_20d_twd":41036499950,"insti_5d_lots":-294,"latest_rev_yoy":52.5,"overall_status":"RED_FLAG","red_count":1,"unknown_count":0,"flags":[{"id":"RF_BIAS60","name":"防追高乖離","status":"PASS","summary":"季線乖離 -14.8%（上限 +15%）"},{"id":"RF_MA60_TREND","name":"站上季線","status":"RED_FLAG","summary":"跌破季線（暫不接落刀）"},{"id":"RF_LIQUIDITY","name":"成交活絡","status":"PASS","summary":"20日均額 410.4億"},{"id":"RF_CORE_PROFIT","name":"本業賺錢","status":"PASS","summary":"2026-09-30 營業利益 271.0億"},{"id":"RF_OCF_3Q","name":"現金流健康","status":"PASS","summary":"近 3 季現金流無連負"},{"id":"RF_REV_3M","name":"營收動能","status":"PASS","summary":"最新月營收 YoY +52.5%"}],"news":{"mood":"NEUTRAL","mood_label":"未過排雷略過新聞","hard_veto":false,"score":0,"pos_count":0,"neg_count":0,"items":[]}},{"code":"2603","name":"長榮","market":"TWSE","asset_class":"TW_GENERAL_STOCK","sector":"航運業","trade_date":"2026-12-16","raw_open":243.0,"raw_high":243.5,"raw_low":233.0,"raw_close":243.5,"change_pct":-1.42,"pe":6.73,"dividend_yield":6.48,"ma20":253.15,"ma60":252.99,"above_ma20":false,"bias60_pct":-3.75,"atr14_raw":8.57,"high_20d_raw":271.0,"avg_turnover_20d_twd":4865494859,"insti_5d_lots":-7223,"latest_rev_yoy":83.6,"overall_status":"RED_FLAG","red_count":1,"unknown_count":0,"flags":[{"id":"RF_BIAS60","name":"防追高乖離","status":"PASS","summary":"季線乖離 -3.8%（上限 +15%）"},{"id":"RF_MA60_TREND","name":"站上季線","status":"RED_FLAG","summary":"跌破季線（暫不接落刀）"},{"id":"RF_LIQUIDITY","name":"成交活絡","status":"PASS","summary":"20日均額 48.7億"},{"id":"RF_CORE_PROFIT","name":"本業賺錢","status":"PASS","summary":"2026-09-30 營業利益 518.8億"},{"id":"RF_OCF_3Q","name":"現金流健康","status":"PASS","summary":"近 3 季現金流無連負"},{"id":"RF_REV_3M","name":"營收動能","status":"PASS","summary":"最新月營收 YoY +83.6%"}],"news":{"mood":"NEUTRAL","mood_label":"未過排雷略過新聞","hard_veto":false,"score":0,"pos_count":0,"neg_count":0,"items":[]}},{"code":"2609","name":"陽明","market":"TWSE","asset_class":"TW_GENERAL_STOCK","sector":"航運業","trade_date":"2026-12-16","raw_open":55.1,"raw_high":56.0,"raw_low":53.6,"raw_close":55.7,"change_pct":-1.42,"pe":7.04,"dividend_yield":3.54,"ma20":56.42,"ma60":59.45,"above_ma20":false,"bias60_pct":-6.31,"atr14_raw":1.66,"high_20d_raw":60.8,"avg_turnover_20d_twd":735440322,"insti_5d_lots":-681,"latest_rev_yoy":66.5,"overall_status":"RED_FLAG","red_count":1,"unknown_count":0,"flags":[{"id":"RF_BIAS60","name":"防追高乖離","status":"PASS","summary":"季線乖離 -6.3%（上限 +15%）"},{"id":"RF_MA60_TREND","name":"站上季線","status":"RED_FLAG","summary":"跌破季線（暫不接落刀）"},{"id":"RF_LIQUIDITY","name":"成交活絡","status":"PASS","summary":"20日均額 7.4億"},{"id":"RF_CORE_PROFIT","name":"本業賺錢","status":"PASS","summary":"2026-09-30 營業利益 211.1億"},{"id":"RF_OCF_3Q","name":"現金流健康","status":"PASS","summary":"近 3 季現金流無連負"},{"id":"RF_REV_3M","name":"營收動能","status":"PASS","summary":"最新月營收 YoY +66.5%"}],"news":{"mood":"NEUTRAL","mood_label":"未過排雷略過新聞","hard_veto":false,"score":0,"pos_count":0,"neg_count":0,"items":[]}},{"code":"2912","name":"統一超","market":"TWSE","asset_class":"TW_GENERAL_STOCK","sector":"貿易百貨","trade_date":"2026-12-16","raw_open":203.5,"raw_high":204.5,"raw_low":200.5,"raw_close":202.5,"change_pct":-0.98,"pe":18.32,"dividend_yield":4.4,"ma20":204.75,"ma60":213.14,"above_ma20":false,"bias60_pct":-4.99,"atr14_raw":3.64,"high_20d_raw":217.0,"avg_turnover_20d_twd":560686710,"insti_5d_lots":657,"latest_rev_yoy":5.9,"overall_status":"RED_FLAG","red_count":1,"unknown_count":0,"flags":[{"id":"RF_BIAS60","name":"防追高乖離","status":"PASS","summary":"季線乖離 -5.0%（上限 +15%）"},{"id":"RF_MA60_TREND","name":"站上季線","status":"RED_FLAG","summary":"跌破季線（暫不接落刀）"},{"id":"RF_LIQUIDITY","name":"成交活絡","status":"PASS","summary":"20日均額 5.6億"},{"id":"RF_CORE_PROFIT","name":"本業賺錢","status":"PASS","summary":"2026-09-30 營業利益 37.2億"},{"id":"RF_OCF_3Q","name":"現金流健康","status":"PASS","summary":"近 3 季現金流無連負"},{"id":"RF_REV_3M","name":"營收動能","status":"PASS","summary":"最新月營收 YoY +5.9%"}],"news":{"mood":"NEUTRAL","mood_label":"未過排雷略過新聞","hard_veto":false,"score":0,"pos_count":0,"neg_count":0,"items":[]}},{"code":"3008","name":"大立光","market":"TWSE","asset_class":"TW_GENERAL_STOCK","sector":"光電業","trade_date":"2026-12-16","raw_open":3870.0,"raw_high":4180.0,"raw_low":3650.0,"raw_close":4050.0,"change_pct":4.52,"pe":22.33,"dividend_yield":2.06,"ma20":4169.75,"ma60":5320.92,"above_ma20":false,"bias60_pct":-23.89,"atr14_raw":345.36,"high_20d_raw":4930.0,"avg_turnover_20d_twd":7718844166,"insti_5d_lots":275,"latest_rev_yoy":-6.1,"overall_status":"RED_FLAG","red_count":2,"unknown_count":0,"flags":[{"id":"RF_BIAS60","name":"防追高乖離","status":"PASS","summary":"季線乖離 -23.9%（上限 +15%）"},{"id":"RF_MA60_TREND","name":"站上季線","status":"RED_FLAG","summary":"跌破季線（暫不接落刀）"},{"id":"RF_LIQUIDITY","name":"成交活絡","status":"PASS","summary":"20日均額 77.2億"},{"id":"RF_CORE_PROFIT","name":"本業賺錢","status":"PASS","summary":"2026-09-30 營業利益 47.3億"},{"id":"RF_OCF_3Q","name":"現金流健康","status":"PASS","summary":"近 3 季現金流無連負"},{"id":"RF_REV_3M","name":"營收動能","status":"RED_FLAG","summary":"連 3 月營收年減（最新 -6.1%）"}],"news":{"mood":"NEUTRAL","mood_label":"未過排雷略過新聞","hard_veto":false,"score":0,"pos_count":0,"neg_count":0,"items":[]}},{"code":"3017","name":"奇鋐","market":"TWSE","asset_class":"TW_GENERAL_STOCK","sector":"散熱零組件","trade_date":"2026-12-16","raw_open":2195.0,"raw_high":2370.0,"raw_low":2040.0,"raw_close":2360.0,"change_pct":7.03,"pe":24.38,"dividend_yield":0.95,"ma20":2593.0,"ma60":2967.58,"above_ma20":false,"bias60_pct":-20.47,"atr14_raw":212.5,"high_20d_raw":3080.0,"avg_turnover_20d_twd":9297064122,"insti_5d_lots":206,"latest_rev_yoy":38.8,"overall_status":"RED_FLAG","red_count":1,"unknown_count":0,"flags":[{"id":"RF_BIAS60","name":"防追高乖離","status":"PASS","summary":"季線乖離 -20.5%（上限 +15%）"},{"id":"RF_MA60_TREND","name":"站上季線","status":"RED_FLAG","summary":"跌破季線（暫不接落刀）"},{"id":"RF_LIQUIDITY","name":"成交活絡","status":"PASS","summary":"20日均額 93.0億"},{"id":"RF_CORE_PROFIT","name":"本業賺錢","status":"PASS","summary":"2026-09-30 營業利益 168.6億"},{"id":"RF_OCF_3Q","name":"現金流健康","status":"PASS","summary":"近 3 季現金流無連負"},{"id":"RF_REV_3M","name":"營收動能","status":"PASS","summary":"最新月營收 YoY +38.8%"}],"news":{"mood":"NEUTRAL","mood_label":"未過排雷略過新聞","hard_veto":false,"score":0,"pos_count":0,"neg_count":0,"items":[]}},{"code":"3034","name":"聯詠","market":"TWSE","asset_class":"TW_GENERAL_STOCK","sector":"半導體","trade_date":"2026-12-16","raw_open":424.0,"raw_high":436.0,"raw_low":415.5,"raw_close":429.0,"change_pct":0.47,"pe":13.15,"dividend_yield":5.39,"ma20":439.9,"ma60":505.39,"above_ma20":false,"bias60_pct":-15.12,"atr14_raw":16.14,"high_20d_raw":469.0,"avg_turnover_20d_twd":1418201779,"insti_5d_lots":129,"latest_rev_yoy":26.4,"overall_status":"RED_FLAG","red_count":1,"unknown_count":0,"flags":[{"id":"RF_BIAS60","name":"防追高乖離","status":"PASS","summary":"季線乖離 -15.1%（上限 +15%）"},{"id":"RF_MA60_TREND","name":"站上季線","status":"RED_FLAG","summary":"跌破季線（暫不接落刀）"},{"id":"RF_LIQUIDITY","name":"成交活絡","status":"PASS","summary":"20日均額 14.2億"},{"id":"RF_CORE_PROFIT","name":"本業賺錢","status":"PASS","summary":"2026-09-30 營業利益 70.8億"},{"id":"RF_OCF_3Q","name":"現金流健康","status":"PASS","summary":"近 3 季現金流無連負"},{"id":"RF_REV_3M","name":"營收動能","status":"PASS","summary":"最新月營收 YoY +26.4%"}],"news":{"mood":"NEUTRAL","mood_label":"未過排雷略過新聞","hard_veto":false,"score":0,"pos_count":0,"neg_count":0,"items":[]}},{"code":"3231","name":"緯創","market":"TWSE","asset_class":"TW_GENERAL_STOCK","sector":"AI伺服器","trade_date":"2026-12-16","raw_open":138.0,"raw_high":144.5,"raw_low":130.5,"raw_close":143.0,"change_pct":1.42,"pe":9.48,"dividend_yield":3.9,"ma20":156.65,"ma60":172.82,"above_ma20":false,"bias60_pct":-17.25,"atr14_raw":7.25,"high_20d_raw":172.0,"avg_turnover_20d_twd":3939082584,"insti_5d_lots":7040,"latest_rev_yoy":99.9,"overall_status":"RED_FLAG","red_count":2,"unknown_count":0,"flags":[{"id":"RF_BIAS60","name":"防追高乖離","status":"PASS","summary":"季線乖離 -17.2%（上限 +15%）"},{"id":"RF_MA60_TREND","name":"站上季線","status":"RED_FLAG","summary":"跌破季線（暫不接落刀）"},{"id":"RF_LIQUIDITY","name":"成交活絡","status":"PASS","summary":"20日均額 39.4億"},{"id":"RF_CORE_PROFIT","name":"本業賺錢","status":"PASS","summary":"2026-09-30 營業利益 486.7億"},{"id":"RF_OCF_3Q","name":"現金流健康","status":"RED_FLAG","summary":"連 3 季營業現金流為負"},{"id":"RF_REV_3M","name":"營收動能","status":"PASS","summary":"最新月營收 YoY +99.9%"}],"news":{"mood":"NEUTRAL","mood_label":"未過排雷略過新聞","hard_veto":false,"score":0,"pos_count":0,"neg_count":0,"items":[]}},{"code":"3711","name":"日月光投控","market":"TWSE","asset_class":"TW_GENERAL_STOCK","sector":"半導體","trade_date":"2026-12-16","raw_open":472.5,"raw_high":502.0,"raw_low":446.0,"raw_close":492.0,"change_pct":1.97,"pe":27.7,"dividend_yield":1.36,"ma20":523.12,"ma60":613.94,"above_ma20":false,"bias60_pct":-19.86,"atr14_raw":35.29,"high_20d_raw":619.0,"avg_turnover_20d_twd":11628044850,"insti_5d_lots":-3071,"latest_rev_yoy":61.6,"overall_status":"RED_FLAG","red_count":1,"unknown_count":0,"flags":[{"id":"RF_BIAS60","name":"防追高乖離","status":"PASS","summary":"季線乖離 -19.9%（上限 +15%）"},{"id":"RF_MA60_TREND","name":"站上季線","status":"RED_FLAG","summary":"跌破季線（暫不接落刀）"},{"id":"RF_LIQUIDITY","name":"成交活絡","status":"PASS","summary":"20日均額 116.3億"},{"id":"RF_CORE_PROFIT","name":"本業賺錢","status":"PASS","summary":"2026-09-30 營業利益 331.4億"},{"id":"RF_OCF_3Q","name":"現金流健康","status":"PASS","summary":"近 3 季現金流無連負"},{"id":"RF_REV_3M","name":"營收動能","status":"PASS","summary":"最新月營收 YoY +61.6%"}],"news":{"mood":"NEUTRAL","mood_label":"未過排雷略過新聞","hard_veto":false,"score":0,"pos_count":0,"neg_count":0,"items":[]}},{"code":"5347","name":"世界","market":"TPEX","asset_class":"TW_GENERAL_STOCK","sector":"半導體","trade_date":"2026-12-16","raw_open":105.0,"raw_high":111.5,"raw_low":100.0,"raw_close":111.5,"change_pct":5.19,"pe":20.8,"dividend_yield":4.01,"ma20":117.55,"ma60":145.05,"above_ma20":false,"bias60_pct":-23.13,"atr14_raw":7.07,"high_20d_raw":134.5,"avg_turnover_20d_twd":1477312936,"insti_5d_lots":7177,"latest_rev_yoy":41.2,"overall_status":"RED_FLAG","red_count":1,"unknown_count":0,"flags":[{"id":"RF_BIAS60","name":"防追高乖離","status":"PASS","summary":"季線乖離 -23.1%（上限 +15%）"},{"id":"RF_MA60_TREND","name":"站上季線","status":"RED_FLAG","summary":"跌破季線（暫不接落刀）"},{"id":"RF_LIQUIDITY","name":"成交活絡","status":"PASS","summary":"20日均額 14.8億"},{"id":"RF_CORE_PROFIT","name":"本業賺錢","status":"PASS","summary":"2026-09-30 營業利益 34.7億"},{"id":"RF_OCF_3Q","name":"現金流健康","status":"PASS","summary":"近 3 季現金流無連負"},{"id":"RF_REV_3M","name":"營收動能","status":"PASS","summary":"最新月營收 YoY +41.2%"}],"news":{"mood":"NEUTRAL","mood_label":"未過排雷略過新聞","hard_veto":false,"score":0,"pos_count":0,"neg_count":0,"items":[]}},{"code":"6147","name":"頎邦","market":"TPEX","asset_class":"TW_GENERAL_STOCK","sector":"半導體封測","trade_date":"2026-12-16","raw_open":118.5,"raw_high":129.5,"raw_low":108.5,"raw_close":129.5,"change_pct":8.37,"pe":23.81,"dividend_yield":2.16,"ma20":132.05,"ma60":176.23,"above_ma20":false,"bias60_pct":-26.52,"atr14_raw":12.18,"high_20d_raw":157.5,"avg_turnover_20d_twd":2101321054,"insti_5d_lots":4981,"latest_rev_yoy":39.7,"overall_status":"RED_FLAG","red_count":1,"unknown_count":0,"flags":[{"id":"RF_BIAS60","name":"防追高乖離","status":"PASS","summary":"季線乖離 -26.5%（上限 +15%）"},{"id":"RF_MA60_TREND","name":"站上季線","status":"RED_FLAG","summary":"跌破季線（暫不接落刀）"},{"id":"RF_LIQUIDITY","name":"成交活絡","status":"PASS","summary":"20日均額 21.0億"},{"id":"RF_CORE_PROFIT","name":"本業賺錢","status":"PASS","summary":"2026-09-30 營業利益 16.6億"},{"id":"RF_OCF_3Q","name":"現金流健康","status":"PASS","summary":"近 3 季現金流無連負"},{"id":"RF_REV_3M","name":"營收動能","status":"PASS","summary":"最新月營收 YoY +39.7%"}],"news":{"mood":"NEUTRAL","mood_label":"未過排雷略過新聞","hard_veto":false,"score":0,"pos_count":0,"neg_count":0,"items":[]}},{"code":"6488","name":"環球晶","market":"TPEX","asset_class":"TW_GENERAL_STOCK","sector":"半導體","trade_date":"2026-12-16","raw_open":464.0,"raw_high":512.0,"raw_low":433.0,"raw_close":512.0,"change_pct":8.25,"pe":28.83,"dividend_yield":1.5,"ma20":523.15,"ma60":742.12,"above_ma20":false,"bias60_pct":-31.01,"atr14_raw":48.68,"high_20d_raw":642.0,"avg_turnover_20d_twd":3807092541,"insti_5d_lots":707,"latest_rev_yoy":6.9,"overall_status":"RED_FLAG","red_count":1,"unknown_count":0,"flags":[{"id":"RF_BIAS60","name":"防追高乖離","status":"PASS","summary":"季線乖離 -31.0%（上限 +15%）"},{"id":"RF_MA60_TREND","name":"站上季線","status":"RED_FLAG","summary":"跌破季線（暫不接落刀）"},{"id":"RF_LIQUIDITY","name":"成交活絡","status":"PASS","summary":"20日均額 38.1億"},{"id":"RF_CORE_PROFIT","name":"本業賺錢","status":"PASS","summary":"2026-09-30 營業利益 14.5億"},{"id":"RF_OCF_3Q","name":"現金流健康","status":"PASS","summary":"近 3 季現金流無連負"},{"id":"RF_REV_3M","name":"營收動能","status":"PASS","summary":"最新月營收 YoY +6.9%"}],"news":{"mood":"NEUTRAL","mood_label":"未過排雷略過新聞","hard_veto":false,"score":0,"pos_count":0,"neg_count":0,"items":[]}},{"code":"6669","name":"緯穎","market":"TWSE","asset_class":"TW_GENERAL_STOCK","sector":"AI伺服器","trade_date":"2026-12-16","raw_open":1380.0,"raw_high":1505.0,"raw_low":1320.0,"raw_close":1505.0,"change_pct":9.85,"pe":12.09,"dividend_yield":11.99,"ma20":1500.5,"ma60":1774.5,"above_ma20":true,"bias60_pct":-15.19,"atr14_raw":115.36,"high_20d_raw":1785.0,"avg_turnover_20d_twd":6516883013,"insti_5d_lots":1365,"latest_rev_yoy":77.1,"overall_status":"RED_FLAG","red_count":2,"unknown_count":0,"flags":[{"id":"RF_BIAS60","name":"防追高乖離","status":"PASS","summary":"季線乖離 -15.2%（上限 +15%）"},{"id":"RF_MA60_TREND","name":"站上季線","status":"RED_FLAG","summary":"跌破季線（暫不接落刀）"},{"id":"RF_LIQUIDITY","name":"成交活絡","status":"PASS","summary":"20日均額 65.2億"},{"id":"RF_CORE_PROFIT","name":"本業賺錢","status":"PASS","summary":"2026-09-30 營業利益 324.5億"},{"id":"RF_OCF_3Q","name":"現金流健康","status":"RED_FLAG","summary":"連 3 季營業現金流為負"},{"id":"RF_REV_3M","name":"營收動能","status":"PASS","summary":"最新月營收 YoY +77.1%"}],"news":{"mood":"NEUTRAL","mood_label":"未過排雷略過新聞","hard_veto":false,"score":0,"pos_count":0,"neg_count":0,"items":[]}},{"code":"8069","name":"元太","market":"TPEX","asset_class":"TW_GENERAL_STOCK","sector":"電子紙光電","trade_date":"2026-12-16","raw_open":130.5,"raw_high":132.0,"raw_low":123.5,"raw_close":130.0,"change_pct":-1.52,"pe":14.59,"dividend_yield":4.53,"ma20":127.95,"ma60":140.69,"above_ma20":true,"bias60_pct":-7.6,"atr14_raw":7.86,"high_20d_raw":141.5,"avg_turnover_20d_twd":2203389524,"insti_5d_lots":4788,"latest_rev_yoy":61.8,"overall_status":"RED_FLAG","red_count":1,"unknown_count":0,"flags":[{"id":"RF_BIAS60","name":"防追高乖離","status":"PASS","summary":"季線乖離 -7.6%（上限 +15%）"},{"id":"RF_MA60_TREND","name":"站上季線","status":"RED_FLAG","summary":"跌破季線（暫不接落刀）"},{"id":"RF_LIQUIDITY","name":"成交活絡","status":"PASS","summary":"20日均額 22.0億"},{"id":"RF_CORE_PROFIT","name":"本業賺錢","status":"PASS","summary":"2026-09-30 營業利益 26.4億"},{"id":"RF_OCF_3Q","name":"現金流健康","status":"PASS","summary":"近 3 季現金流無連負"},{"id":"RF_REV_3M","name":"營收動能","status":"PASS","summary":"最新月營收 YoY +61.8%"}],"news":{"mood":"NEUTRAL","mood_label":"未過排雷略過新聞","hard_veto":false,"score":0,"pos_count":0,"neg_count":0,"items":[]}},{"code":"2317","name":"鴻海","market":"TWSE","asset_class":"TW_GENERAL_STOCK","sector":"AI伺服器","trade_date":"2026-12-16","raw_open":202.0,"raw_high":212.0,"raw_low":201.0,"raw_close":212.0,"change_pct":2.91,"pe":12.46,"dividend_yield":3.48,"ma20":216.32,"ma60":234.78,"above_ma20":false,"bias60_pct":-9.7,"atr14_raw":7.14,"high_20d_raw":235.0,"avg_turnover_20d_twd":8681352391,"insti_5d_lots":5726,"latest_rev_yoy":49.3,"overall_status":"RED_FLAG","red_count":1,"unknown_count":0,"flags":[{"id":"RF_BIAS60","name":"防追高乖離","status":"PASS","summary":"季線乖離 -9.7%（上限 +15%）"},{"id":"RF_MA60_TREND","name":"站上季線","status":"RED_FLAG","summary":"跌破季線（暫不接落刀）"},{"id":"RF_LIQUIDITY","name":"成交活絡","status":"PASS","summary":"20日均額 86.8億"},{"id":"RF_CORE_PROFIT","name":"本業賺錢","status":"PASS","summary":"2026-09-30 營業利益 1,153.5億"},{"id":"RF_OCF_3Q","name":"現金流健康","status":"PASS","summary":"近 3 季現金流無連負"},{"id":"RF_REV_3M","name":"營收動能","status":"PASS","summary":"最新月營收 YoY +49.3%"}],"news":{"mood":"NEGATIVE","mood_label":"新聞偏空避雷（利空 1 則／利多 0 則）","hard_veto":true,"score":-2,"pos_count":0,"neg_count":1,"items":[{"date":"2026-12-10","title":"【1207台股盤前】台積電領跌重挫1080點失守4萬1！聚焦FOMC決議與AI變數，營收創高模範生鎖定【騰輝電子-KY】、【鴻海】、【事欣科】｜豐雲學堂2026 年 12 月","source":"永豐金證券","link":"https://news.google.com/rss/articles/CBMiiwVBVV95cUxPeTZac1V0bTRmUTAwb0FyOGJ6bmNXNy1uZzYyZUIxN3pkMmZYSHB6M09lbTUxaWc2WkRyaEhSNU5PMktlUG1vYzh0V0ZwS2RIektlOEliMmV4YUJha0RWREp6SkN1SXlfTElOMjVsT3kxQmtPMnNDWm9vUWIzWGxkZzdESm10ZzZCNXdhYTQxejJuOF8tRVVoQTFaUlJvRk1mb3ZZbENjM3c3Skg0QTNrMHpiWmx4ZzZuNnJ6WV91UG53UVJqVUhETFlaOUd1ZWUtZmJEX3JkSkxLWmNrcWlTd2o1aWYwSVZ6Qk9KaTd0WktoLXZpNVFiN1lNTGNSZHUwSXNvVk5hTE1wR3Q1SFJsTndadjhWeW1mSVNWSTJ5UTVUaTlBR3RnZ0hFRDNuaG16Qy1PTGpFODhRLWdYNEh1VnkyckNWU21CNTc4V2R1ZEltTUl4NFVCWkVtdWFORWRIQ2Q0MWhFZnhmZnhqX3h3X2kya2NBbnh3S2k0bmlLTFZoU0VuVFNMZlZlWUUwczBSQm5uYkdwZEJfc084bTRUQnc2aTh6QTFHc3ZzbFQtcVVsNktfblAyS0xmNmFrV0gyWmlNd1VmaVJrM3NGZ0t3YVAyNkhLbEFfd0FjeFBSYU84LWFYTEswTjhibHRCOUJIUjZMTFAtODE0N1NLUVo3c1RPNmZzaW1ZMnU4SEtfMGFEaU5fTy1kaUlTbHhpMEU2ekhRdUFGZ0o4WmN6TE1JQnFZZi1SejRTTmlHbUVBQnlBNnFJRE1wd1BMQ3gxQlpFVVYyczdKT2x0cTN5YkNmQnZadmYwNEEySTZZWDdCa1gxSWxsVWJsRk1NYWlqb3NZeWY2VWozcVhxcTg?oc=5","sentiment":"NEGATIVE","label":"偏利空","hits":["重挫"]},{"date":"2026-12-16","title":"台股跌逾1200點！市值蒸發4兆元 相當於一家鴻海+中信金","source":"Yahoo股市","link":"https://news.google.com/rss/articles/CBMi6wJBVV95cUxNX2hKdzN6YWVjdG83WVhPZkE3V0hYbU9TWFJ2MVhMTXFCbVZVS09kSmJQbW05UGRBR0xTSFZyd3RObEtHbVVnVEhKY0hTQlIzTGl1TVRQZlU4dFMycS1pS1VLemZMNVFtWlM2dGM5UDRPSUo1R3dJWnliUGZYUWdGQ0kxWVdYZXlKMVFza2thUHlqamZJS1RVbGRBWjY2MnJWUHZrZmw2Vzd3Z0hVaHRSNlZqWmNUVDJvbDl3cGpKU2Z3UWpZZ19QblFlRElwb2hmUEYyMF9vQkJRNWVpYS14RV9QTXNJT1VEWi1mYjlwaVlBVV9vcVB1eDBJX3gtbTRNWU05STVQS2tCM0ZpT1FsRVNVWXJLcVhsUTFjZUFGV2hoOXJNOUY4XzhZZkhPZ2RQa1JOTWUtU3J2MXFiVEtPVE44RUp5WU92Sk5zOGd6bUx2MGRJTkt0eGM0QzRsWUE1ajVqNHhLY1NvXzg?oc=5","sentiment":"NEUTRAL","label":"中性","hits":[]},{"date":"2026-12-14","title":"台股又演半場！台積電、鴻海挑大梁 指數震盪逾900點收漲213點","source":"自由財經","link":"https://news.google.com/rss/articles/CBMiX0FVX3lxTE1kcVpMdUl6NWMwcHVYOXY4X0xRTEtBU3VfM1lPejB6ei1PLTlZV044R0sxUTYxUlpYbkllNXFwWlFJLXY2RmUtOXlRR25HcFd1b05mU3ZFMTJlZ3M4U0JV0gFkQVVfeXFMT0FLY2pXZHAyanlGNzRWaFRlbldFbklXazl6Z1kydzhyWnVRdjlpcnNoNFlpMDg5NFZheUxZdF9KQUZFREJPZzlOZ2F6VjBzbVFyRTIyRmVSTFZJYlhYNWRrLXJtdQ?oc=5","sentiment":"NEUTRAL","label":"中性","hits":[]},{"date":"2026-12-13","title":"台股開低一度急殺逾640點！聯發科、鴻海翻紅突圍 多空38,800關前激戰","source":"經濟日報","link":"https://news.google.com/rss/articles/CBMiWkFVX3lxTE5yQzZseHZSWEEwNjVkWDlKLWx1ZENhallsTFFMOUNyVjFWQUpLWUJwdl8yQV9MS1haTkVQRWViOGc0eFRmSTl1aHFjYnV5VkM3WlU4eHRxN1FRd9IBX0FVX3lxTFB1ZlhfVGc3bnl3MzJwWW92bTM0bDNENVZTa3ZNbWhMcTNuMy1INXVPZXd1eHo0THB5dk5FTlBvUEx1VWg3cGtLZy1mbDBqdzNHaHZlVHFTX2FRMUxyWkE4?oc=5","sentiment":"NEUTRAL","label":"中性","hits":[]},{"date":"2026-12-16","title":"鴻海（2317）旗下斥 46.7 億元收購和暄綠能，富邦擬投資義和","source":"口袋證券","link":"https://news.google.com/rss/articles/CBMiZkFVX3lxTE95aDBvODh3YWpuR1NFdHlNaHRLaHE1QjFpS1RJOTQ1M2RUQkpQS25jMHAxcnBOSWdrbVZzOGNvMF9INEFPX1dmNnNvbGh4ZFNOdFlUdHowcUZMY3BCQ3l3SGxGZFpUdw?oc=5","sentiment":"NEUTRAL","label":"中性","hits":[]}]}},{"code":"2330","name":"台積電","market":"TWSE","asset_class":"TW_GENERAL_STOCK","sector":"半導體","trade_date":"2026-12-16","raw_open":1980.0,"raw_high":2025.0,"raw_low":1960.0,"raw_close":2020.0,"change_pct":1.0,"pe":20.36,"dividend_yield":1.1,"ma20":2137.61,"ma60":2308.33,"above_ma20":false,"bias60_pct":-12.49,"atr14_raw":69.64,"high_20d_raw":2350.0,"avg_turnover_20d_twd":83227656959,"insti_5d_lots":-18088,"latest_rev_yoy":63.5,"overall_status":"RED_FLAG","red_count":1,"unknown_count":0,"flags":[{"id":"RF_BIAS60","name":"防追高乖離","status":"PASS","summary":"季線乖離 -12.5%（上限 +15%）"},{"id":"RF_MA60_TREND","name":"站上季線","status":"RED_FLAG","summary":"跌破季線（暫不接落刀）"},{"id":"RF_LIQUIDITY","name":"成交活絡","status":"PASS","summary":"20日均額 832.3億"},{"id":"RF_CORE_PROFIT","name":"本業賺錢","status":"PASS","summary":"2026-09-30 營業利益 8,764.5億"},{"id":"RF_OCF_3Q","name":"現金流健康","status":"PASS","summary":"近 3 季現金流無連負"},{"id":"RF_REV_3M","name":"營收動能","status":"PASS","summary":"最新月營收 YoY +63.5%"}],"news":{"mood":"NEGATIVE","mood_label":"新聞偏空避雷（利空 2 則／利多 0 則）","hard_veto":true,"score":-4,"pos_count":0,"neg_count":2,"items":[{"date":"2026-12-15","title":"【Hot台股】台積電一度跌回1字頭！網喊「大特價不要錯過」 分析師：不必急著進場","source":"Yahoo股市","link":"https://news.google.com/rss/articles/CBMihgRBVV95cUxPN0c5R21IM1AxNUhOVnF3THN3MWIwYWdvVmVucTcwRVdFNU5VWGhMRHhBVklDbkxaQ3lYMFlZa3VPWWpSckR3ZkgtNjQyYU1PMUdQLUt3QkZYNHctRW9lT3gya0RwWlNzM1RvalNZWXdvN1RFazBWTDAzTmMzdk5xaEJ4dWctVU11aEFtaEdqY3NabHd0NnlRRmJaaVcwN0x5ZHQ3OWxKd2JwVkJsZHVqVE44dVJZbV9nTEVYRWdrZGVhSUMtMGR4UmdLb2RsSXdBcDd1UmNjRDV5c2V0TGVNWlFFUXR0TWxaS09Vakd1MzJ4WVJPVUE3X3A3djU1WmY4S0RMTnFLUGFsdm9GY0hVc3l5Qy1EY0VQaXhYaHVxbDc5dEtzc0pRZ3g2MnBWdUVnSzZhb2hweHpjUmFWV1I1U0w3RTQtN1dvX2JMR3IwQkotNVlJbzZTQ1J4bHBPanp2S2N4SnZfSEdYMDZRSFBtUGZFdW9wUUQ5M3JwY2ZHdGFsOFc0MExNcl9fNGQ5eEh0VE0yYi0wSTNqSHdRMjJZMGo1ck1UNERGNXViTFhjRjNkZEI3SnNqOVd0SlZzX29XVTVSNFhKRy1xM2R5QjltM0pDTEEzX1BzRnJxQl9KNndoaWRXMDZGbDZCamVWNTlCT1Q4MFJHVkJoZ0NWVjB3NzNNSEpRdw?oc=5","sentiment":"NEUTRAL","label":"中性","hits":[]},{"date":"2026-12-15","title":"台股開低早盤重挫700點！台積電一度跌破2,000元 聯發科攜鴻海力抗空","source":"UDN","link":"https://news.google.com/rss/articles/CBMiUEFVX3lxTE96WVFRV3BKSlJ2eWt4SGgzUDl2RG0zd2dobkp5d2dPc05lOTkzMVRiRTBvNWFOLS1TM1Q5OHVlTXlqTTNkNjJUeWR6dVZNNERv0gFWQVVfeXFMT2wtd1pSVnNENFVUNjNOVkl3eWsyNzdsS1ZCenp3dzFfZ0haM21fSm1jSG52VmhzbkdJaTBHX2pkdnpIVmhDdVg4MnhmclpMTXlPWGFKQ2c?oc=5","sentiment":"NEGATIVE","label":"偏利空","hits":["重挫"]},{"date":"2026-12-15","title":"台積電營收暴增股價卻暴跌 背後原因藏在輝達訂單裡","source":"自由財經","link":"https://news.google.com/rss/articles/CBMiX0FVX3lxTE1IQlcwVmFZSnktTVowa1lkaEpKeHYzQnVZS2thU1ZYVHd3Y2paQnhiT0NEUlIyUzNPb3c0YXpaV3NZZDdRX1Ntb1QtYnF5WTBIWThnaENKbmQ3eEJGWVZB0gFkQVVfeXFMUEE5aVphM3Q2b2R0Mm5FVm05NjlXNDB3X3ZzQTFoU1Nxd205eHY2LXpyQlhvYzY3cURyRk1feDkwSHVyUHBsbnB4U1hYM3FEV2tOSkc2SG5uOEhMa2ZkNTVVOHJNSQ?oc=5","sentiment":"NEUTRAL","label":"中性","hits":[]},{"date":"2026-12-16","title":"台積電跌20元至1980　台股跌533點至35568","source":"ETtoday財經雲","link":"https://news.google.com/rss/articles/CBMiUkFVX3lxTFBRWlhGc1NRQnh0dDhNQm1OU2hEUkFhcjg3SmowWHIxMEludk5ZQ3JRaUFvVk9IcU1ULWZRRlROb3lIMUdjQU5uYjF4WkVRNEI5Y3fSAVBBVV95cUxQOEg0ckhKSjlsT2dlSTh5V3pEMXotdzNFajVWSlBEcGdWcHVkeFRVY3F0R3NxZl9ZZ1NGSlAwQkl1anN3Wm5vTVZuSy1yR1QtSw?oc=5","sentiment":"NEUTRAL","label":"中性","hits":[]},{"date":"2026-12-15","title":"台股重挫926點、台積電退守2000元 無人機、資安多檔逆勢漲停","source":"民報","link":"https://news.google.com/rss/articles/CBMic0FVX3lxTE83U0JzclJVUHZRTVAwQ0VFbVR4cm5aWnhJaFJmT1VReElvbnlKUHdXaUpObGFNeHdfMUozMm5NNUFDaTZLLUZFaWxHdHRLV3piSG9MbjFjanRLSm5jTjVOeXdxS01YdXpuRnRSM3FpLW9pdVk?oc=5","sentiment":"NEGATIVE","label":"偏利空","hits":["重挫"]}]}}],"latest_benchmark":{"code":"0050","name":"元大台灣50","close":86.5,"change_pct":1.76,"shares":0,"cash":500000,"equity":500000,"return_pct":0.0,"pending_buy_all":true},"updated_at":"2026-12-16 23:07","latest_positions_view":[]};
+
+    function escHtml(v) {
+      return String(v == null ? "" : v)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function fmtMoney(n) {
+      return Number(n || 0).toLocaleString("en-US", { maximumFractionDigits: 0 }) + " 元";
+    }
+
+    function fmtPct(p) {
+      const n = Number(p || 0);
+      const sign = n > 0 ? "+" : "";
+      const arrow = n > 0 ? "▲" : (n < 0 ? "▼" : "");
+      return `${arrow} ${sign}${n.toFixed(2)}%`;
+    }
+
+    function pctClass(p) {
+      const n = Number(p || 0);
+      return n > 0 ? "up" : (n < 0 ? "down" : "muted");
+    }
+
+    function renderScoreboard() {
+      const curve = LEDGER.equity_curve || [];
+      const latest = curve[curve.length - 1] || {
+        date: LEDGER.last_trade_date || "-",
+        total_invested: 500000,
+        ai_equity: 500000,
+        ai_return_pct: 0,
+        bench_equity: 500000,
+        bench_return_pct: 0,
+        alpha_pct: 0,
+        cash: 500000,
+        positions_count: 0,
+      };
+
+      document.getElementById("lbl_header_meta").textContent =
+        `最新結算：${latest.date}｜更新：${LEDGER.updated_at || "-"}`;
+      document.getElementById("lbl_running_days").textContent =
+        `起跑日 ${LEDGER.started_at || "-"}｜已運行 ${curve.length} 個交易日`;
+
+      document.getElementById("lbl_invested").textContent = fmtMoney(latest.total_invested);
+      const depCnt = Math.max(0, (LEDGER.deposits || []).length - 1);
+      document.getElementById("lbl_deposit_hint").textContent =
+        `起始 50 萬＋已入帳 ${depCnt} 次月存 2 萬`;
+
+      document.getElementById("lbl_ai_equity").textContent = fmtMoney(latest.ai_equity);
+      const aiPnl = latest.ai_equity - latest.total_invested;
+      const aiRetEl = document.getElementById("lbl_ai_ret");
+      aiRetEl.textContent = `${fmtPct(latest.ai_return_pct)}（${aiPnl >= 0 ? "+" : ""}${Math.round(aiPnl).toLocaleString("en-US")} 元）`;
+      aiRetEl.className = `score-sub num ${pctClass(latest.ai_return_pct)}`;
+
+      document.getElementById("lbl_bench_equity").textContent = fmtMoney(latest.bench_equity);
+      const bPnl = latest.bench_equity - latest.total_invested;
+      const bRetEl = document.getElementById("lbl_bench_ret");
+      bRetEl.textContent = `${fmtPct(latest.bench_return_pct)}（${bPnl >= 0 ? "+" : ""}${Math.round(bPnl).toLocaleString("en-US")} 元）`;
+      bRetEl.className = `score-sub num ${pctClass(latest.bench_return_pct)}`;
+
+      const alphaEl = document.getElementById("lbl_alpha");
+      const a = Number(latest.alpha_pct || 0);
+      alphaEl.textContent = `${a >= 0 ? "+" : ""}${a.toFixed(2)}%`;
+      alphaEl.className = `score-val num ${a > 0 ? "st-ok" : (a < 0 ? "st-danger" : "muted")}`;
+      document.getElementById("lbl_cash_sub").textContent =
+        `AI 可用現金 ${Math.round(latest.cash / 10000 * 10) / 10} 萬｜持股 ${latest.positions_count} / 5 檔`;
+    }
+
+    function renderPendingOrders() {
+      const report = (LEDGER.daily_reports || [])[0] || {};
+      const orders = (LEDGER.ai_account && LEDGER.ai_account.pending_orders) || [];
+      document.getElementById("lbl_order_date").textContent = `資料基準日：${LEDGER.last_trade_date || "-"}`;
+      document.getElementById("lbl_daily_headline").textContent =
+        report.headline || "尚無當日操盤結論。";
+
+      const box = document.getElementById("grd_pending_orders");
+      if (orders.length === 0) {
+        box.innerHTML = `<div class="muted" style="font-size:13.5px;">目前沒有排定明日開盤買進或賣出委託單。AI 會持續保留現金，等待符合 6 條排雷且無新聞利空的優質波段機會。</div>`;
+        return;
+      }
+
+      box.innerHTML = orders.map(o => {
+        const isBuy = o.action === "BUY";
+        const dotCls = isBuy ? "dot-buy" : "dot-sell";
+        const actionLbl = isBuy ? "預計明日開盤買進" : "預計明日開盤賣出";
+        const newsHtml = (o.news_items && o.news_items.length > 0)
+          ? `<ul class="news-list">` + o.news_items.map(n => {
+              const sCls = n.sentiment === "POSITIVE" ? "st-ok" : (n.sentiment === "NEGATIVE" ? "st-danger" : "muted");
+              return `<li class="news-item"><span class="${sCls}" style="font-weight:700;">[${escHtml(n.label)}]</span><a href="${escHtml(n.link)}" target="_blank" rel="noopener">${escHtml(n.title)}</a><span class="muted num">${escHtml(n.date)} ${escHtml(n.source)}</span></li>`;
+            }).join("") + `</ul>`
+          : "";
+
+        return `
+          <div class="order-item">
+            <div class="order-top">
+              <div class="order-action-line">
+                <span class="dot ${dotCls}"></span>
+                <span>${escHtml(actionLbl)}：${escHtml(o.code)} ${escHtml(o.name)}</span>
+              </div>
+              <span class="site-meta">${escHtml(o.news_summary || "")}</span>
+            </div>
+            <div class="order-numbers num">
+              <span>參考價：<strong>${escHtml(o.est_price)} 元</strong></span>
+              <span>預計數量：<strong>${Number(o.est_shares || 0).toLocaleString("en-US")} 股</strong>（約 ${(Number(o.est_amount || 0) / 10000).toFixed(1)} 萬元）</span>
+              ${isBuy ? `<span>預設停損防守線：<strong class="st-danger">${escHtml(o.stop_price)} 元</strong>（預估風險 ${escHtml(o.est_risk_pct)}%）</span>` : ""}
+            </div>
+            <div class="order-reason"><strong>AI 白話理由：</strong>${escHtml(o.reason)}</div>
+            ${newsHtml}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function drawEquityChart() {
+      const canvas = document.getElementById("cvs_equity");
+      const curve = LEDGER.equity_curve || [];
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const w = Math.max(280, Math.floor(rect.width));
+      const h = Math.max(180, Math.floor(rect.height));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      if (curve.length === 0) return;
+      document.getElementById("lbl_curve_span").textContent =
+        curve.length === 1 ? `起跑首日：${curve[0].date}（累積多日後自動展開 PK 走勢線）` : `${curve[0].date} ～ ${curve[curve.length - 1].date}`;
+
+      const padL = 46, padR = 16, padT = 18, padB = 26;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+      const vals = [];
+      for (const p of curve) { vals.push(p.ai_return_pct, p.bench_return_pct, 0); }
+      let minV = Math.min(...vals), maxV = Math.max(...vals);
+      const span = Math.max(maxV - minV, 4);
+      minV -= span * 0.15;
+      maxV += span * 0.15;
+      const yOf = v => padT + (maxV - v) / (maxV - minV) * plotH;
+      const xOf = i => curve.length === 1 ? padL + plotW / 2 : padL + (i / (curve.length - 1)) * plotW;
+
+      // Grid & Zero line
+      ctx.strokeStyle = "rgb(229, 231, 235)";
+      ctx.fillStyle = "rgb(107, 114, 128)";
+      ctx.font = "11px Consolas, monospace";
+      ctx.textAlign = "right";
+      for (let g = 0; g <= 2; g++) {
+        const v = maxV - (maxV - minV) * (g / 2);
+        const py = Math.round(yOf(v)) + 0.5;
+        ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(w - padR, py); ctx.stroke();
+        ctx.fillText(`${v >= 0 ? "+" : ""}${v.toFixed(1)}%`, padL - 6, py + 4);
+      }
+      const y0 = Math.round(yOf(0)) + 0.5;
+      ctx.strokeStyle = "rgb(156, 163, 175)";
+      ctx.beginPath(); ctx.moveTo(padL, y0); ctx.lineTo(w - padR, y0); ctx.stroke();
+
+      const drawLine = (key, color, dashed) => {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.setLineDash(dashed ? [5, 4] : []);
+        ctx.beginPath();
+        curve.forEach((p, idx) => {
+          const x = xOf(idx), y = yOf(p[key]);
+          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        ctx.setLineDash([]);
+        // Endpoint dot
+        const last = curve[curve.length - 1];
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(xOf(curve.length - 1), yOf(last[key]), 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      };
+      drawLine("bench_return_pct", "rgb(107, 114, 128)", true);
+      drawLine("ai_return_pct", "rgb(37, 99, 235)", false);
+    }
+
+    function renderPositions() {
+      const tbody = document.getElementById("grd_positions_tbody");
+      const pos = LEDGER.latest_positions_view || [];
+      if (pos.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="muted" style="text-align:center;padding:24px;">目前尚未持有模擬股票（等待明日開盤執行上述預掛買單，或目前空手觀望中）。</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = pos.map(p => `
+        <tr>
+          <td><strong>${escHtml(p.code)} ${escHtml(p.name)}</strong><div class="site-meta">${escHtml(p.sector || "")}</div></td>
+          <td class="num">${escHtml(p.entry_date)}<div class="site-meta">進價 ${escHtml(p.entry_price)} 元</div></td>
+          <td class="num">${Number(p.shares).toLocaleString("en-US")} 股<div class="site-meta">${fmtMoney(p.market_value)}</div></td>
+          <td class="num"><strong>${escHtml(p.current_price)} 元</strong><div class="${pctClass(p.unrealized_pct)}">${fmtPct(p.unrealized_pct)}（${p.unrealized_pnl >= 0 ? "+" : ""}${Math.round(p.unrealized_pnl).toLocaleString("en-US")}）</div></td>
+          <td class="num"><strong class="${p.trailing_active ? "st-ok" : "st-danger"}">${escHtml(p.stop_price)} 元</strong><div class="site-meta">${p.trailing_active ? "移動停利鎖盈中" : "初始停損防守"}</div></td>
+        </tr>
+      `).join("");
+    }
+
+    function renderRadar(filterText = "") {
+      const q = filterText.trim().toLowerCase();
+      const rows = (LEDGER.latest_radar || []).filter(s =>
+        !q || s.code.toLowerCase().includes(q) || s.name.toLowerCase().includes(q)
+      );
+      const tbody = document.getElementById("grd_radar_tbody");
+      tbody.innerHTML = rows.map((s, idx) => {
+        let dot = "dot-ok", cls = "st-ok", lbl = "排雷通過";
+        if (s.overall_status === "RED_FLAG") { dot = "dot-danger"; cls = "st-danger"; lbl = `${s.red_count} 條紅旗`; }
+        else if (s.overall_status === "UNKNOWN") { dot = "dot-warn"; cls = "st-warn"; lbl = "資料缺失"; }
+        const news = s.news || {};
+        const nCls = news.hard_veto ? "st-danger" : (news.mood === "POSITIVE" ? "st-ok" : "muted");
+        const hasItems = (news.items || []).length > 0;
+        const newsDetails = hasItems
+          ? `<ul class="news-list" id="rnews_${idx}" hidden>` + news.items.map(n =>
+              `<li class="news-item"><span class="${n.sentiment === "POSITIVE" ? "st-ok" : (n.sentiment === "NEGATIVE" ? "st-danger" : "muted")}" style="font-weight:700;">[${escHtml(n.label)}]</span><a href="${escHtml(n.link)}" target="_blank" rel="noopener">${escHtml(n.title)}</a><span class="muted num">${escHtml(n.date)}</span></li>`
+            ).join("") + `</ul>`
+          : "";
+        return `
+          <tr>
+            <td><strong>${escHtml(s.code)} ${escHtml(s.name)}</strong><div class="site-meta">${escHtml(s.sector || "")}</div></td>
+            <td class="num"><strong>${s.raw_close ?? "-"}</strong><div class="${pctClass(s.change_pct)}">${s.change_pct != null ? fmtPct(s.change_pct) : "-"}</div></td>
+            <td><span class="${cls}" style="font-weight:700;"><span class="dot ${dot}" style="margin-right:5px;"></span>${escHtml(lbl)}</span><div class="site-meta num">季線乖離 ${s.bias60_pct != null ? (s.bias60_pct >= 0 ? "+" : "") + s.bias60_pct.toFixed(1) + "%" : "缺失"}</div></td>
+            <td><span class="${nCls}" style="font-weight:600;">${escHtml(news.mood_label || "-")}</span>${newsDetails}</td>
+            <td>${hasItems ? `<button type="button" class="btn-link" data-toggle-news="${idx}">看 ${news.items.length} 則新聞</button>` : `<span class="muted">-</span>`}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderLedgerTables() {
+      const trades = ((LEDGER.ai_account && LEDGER.ai_account.trade_history) || []).slice().reverse();
+      const tBody = document.getElementById("grd_trades_tbody");
+      if (trades.length === 0) {
+        tBody.innerHTML = `<tr><td colspan="6" class="muted" style="text-align:center;padding:24px;">首日尚未有歷史成交紀錄，明天開盤成交後將永久記帳於此。</td></tr>`;
+      } else {
+        tBody.innerHTML = trades.map(t => `
+          <tr>
+            <td class="num">${escHtml(t.date)}</td>
+            <td><strong class="${t.action === "BUY" ? "st-ok" : "st-danger"}">${t.action === "BUY" ? "買進" : "賣出"}</strong> ${escHtml(t.code)} ${escHtml(t.name)}</td>
+            <td class="num">${escHtml(t.price)} × ${Number(t.shares).toLocaleString("en-US")} 股</td>
+            <td class="num">${Number((t.fee || 0) + (t.tax || 0)).toLocaleString("en-US")} 元</td>
+            <td class="num">${t.pnl != null ? `<strong class="${pctClass(t.pnl)}">${t.pnl >= 0 ? "+" : ""}${Math.round(t.pnl).toLocaleString("en-US")} (${fmtPct(t.pnl_pct)})</strong>` : "-"}</td>
+            <td>${escHtml(t.reason || "")}</td>
+          </tr>
+        `).join("");
+      }
+
+      const deps = (LEDGER.deposits || []).slice().reverse();
+      document.getElementById("grd_deposits_tbody").innerHTML = deps.map(d => `
+        <tr>
+          <td class="num">${escHtml(d.date)}</td>
+          <td>${d.type === "INITIAL" ? "起始本金" : "每月 5 號定投"}</td>
+          <td class="num"><strong>+${fmtMoney(d.amount)}</strong></td>
+          <td>${escHtml(d.note || "")}</td>
+        </tr>
+      `).join("");
+    }
+
+    function bindTabs() {
+      const searchEl = document.getElementById("txt_radar_search");
+      document.querySelectorAll(".tab-link").forEach(a => {
+        const activate = () => {
+          const target = a.dataset.tab;
+          document.querySelectorAll(".tab-link").forEach(x => x.setAttribute("aria-selected", String(x.dataset.tab === target)));
+          ["overview", "radar", "ledger", "rules"].forEach(id => {
+            document.getElementById(`tab_${id}`).hidden = id !== target;
+          });
+          searchEl.hidden = target !== "radar";
+          if (target === "overview") drawEquityChart();
+        };
+        a.addEventListener("click", e => { e.preventDefault(); activate(); });
+        a.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(); } });
+      });
+
+      searchEl.addEventListener("input", e => renderRadar(e.target.value));
+      document.getElementById("grd_radar_tbody").addEventListener("click", e => {
+        const btn = e.target.closest("[data-toggle-news]");
+        if (!btn) return;
+        const box = document.getElementById(`rnews_${btn.dataset.toggleNews}`);
+        if (!box) return;
+        const willOpen = box.hidden;
+        box.hidden = !willOpen;
+        btn.textContent = willOpen ? "收合新聞" : `看 ${box.children.length} 則新聞`;
+      });
+      window.addEventListener("resize", () => {
+        if (!document.getElementById("tab_overview").hidden) drawEquityChart();
+      });
+    }
+
+    renderScoreboard();
+    renderPendingOrders();
+    renderPositions();
+    renderRadar();
+    renderLedgerTables();
+    bindTabs();
+    drawEquityChart();
+  </script>
+</body>
+</html>
