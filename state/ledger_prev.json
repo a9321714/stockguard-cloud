@@ -1,0 +1,80 @@
+{
+  "target_trade_date": "2026-12-15",
+  "ledger": {
+    "schema_version": "2.0.0",
+    "strategy_name": "穩健順勢＋新聞避雷派 v2.0",
+    "started_at": "2026-12-15",
+    "last_trade_date": "",
+    "rules": {
+      "initial_capital": 500000,
+      "monthly_deposit": 20000,
+      "deposit_day": 5,
+      "max_positions": 5,
+      "recovery_max_positions": 4,
+      "defensive_max_positions": 3,
+      "max_single_alloc_pct": 20,
+      "recovery_single_alloc_pct": 15,
+      "defensive_single_alloc_pct": 10,
+      "max_single_risk_pct": 2.0,
+      "recovery_single_risk_pct": 1.5,
+      "breaker_single_risk_pct": 1.0,
+      "max_gap_up_open_pct": 3.5,
+      "max_gap_down_open_pct": -3.5,
+      "drawdown_breaker_pct": -8.0,
+      "drawdown_recovery_pct": -4.0,
+      "loss_streak_breaker": 3,
+      "loss_streak_cooldown_days": 10,
+      "drawdown_cooldown_days": 20,
+      "sector_cap": 1,
+      "fee_rate_pct": 0.1425,
+      "min_fee_twd": 20,
+      "tax_rate_stock_pct": 0.3,
+      "tax_rate_etf_pct": 0.1,
+      "odd_lot_slippage_pct": 0.2,
+      "diagnosis_early_trades": 10,
+      "diagnosis_min_trades": 20
+    },
+    "deposited_months": [
+      "2026-12"
+    ],
+    "ai_account": {
+      "cash": 500000.0,
+      "total_invested": 500000.0,
+      "nav": 1.0,
+      "units": 500000.0,
+      "realized_pnl": 0.0,
+      "realized_dividends": 0.0,
+      "positions": [],
+      "pending_orders": [],
+      "cooldowns": {},
+      "trade_history": []
+    },
+    "bench_0050": {
+      "cash": 500000.0,
+      "total_invested": 500000.0,
+      "nav": 1.0,
+      "units": 500000.0,
+      "realized_dividends": 0.0,
+      "shares": 0,
+      "avg_cost": 0.0,
+      "pending_buy_all": true,
+      "trade_history": []
+    },
+    "deposits": [
+      {
+        "date": "2026-12-15",
+        "type": "INITIAL",
+        "amount": 500000,
+        "note": "模擬實戰開張起始本金（AI 與 0050 對照組同步）"
+      }
+    ],
+    "dividends": [],
+    "corporate_action_keys": [],
+    "equity_curve": [],
+    "daily_reports": [],
+    "risk_regime": {},
+    "latest_benchmark": {},
+    "rerun_audit": [],
+    "updated_at": ""
+  }
+}

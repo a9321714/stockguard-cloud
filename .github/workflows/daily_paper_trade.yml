@@ -6,10 +6,19 @@ on:
     - cron: "35 8 * * 1-5"
   workflow_dispatch:
     inputs:
-      force:
-        description: "強制重跑今日結算（true/false）"
-        required: false
-        default: "false"
+      mode:
+        description: "執行模式（normal=正常結算 / render_only=僅重繪網頁 / rerun_last_day=安全回滾重跑最後一日）"
+        required: true
+        default: "normal"
+        type: choice
+        options:
+          - normal
+          - render_only
+          - rerun_last_day
+
+concurrency:
+  group: stockguard-daily-sim
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -19,10 +28,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Set up Python 3.12
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
 
@@ -30,9 +39,13 @@ jobs:
         run: python -X utf8 -m unittest discover -s tests -v
 
       - name: Execute daily Taiwan stock simulation & news scan
+        env:
+          RUN_MODE: ${{ github.event.inputs.mode || 'normal' }}
         run: |
-          if [ "${{ github.event.inputs.force }}" = "true" ]; then
-            python -X utf8 run_daily.py --force
+          if [ "$RUN_MODE" = "render_only" ]; then
+            python -X utf8 run_daily.py --render-only
+          elif [ "$RUN_MODE" = "rerun_last_day" ]; then
+            python -X utf8 run_daily.py --rerun-last-day
           else
             python -X utf8 run_daily.py
           fi
@@ -41,10 +54,19 @@ jobs:
         run: |
           git config user.name "StockGuard Cloud Bot"
           git config user.email "stockguard-bot@users.noreply.github.com"
-          git add state/ledger.json docs/index.html docs/ledger_latest.json
+          git add state/ledger.json state/ledger_prev.json state/fundamentals_cache.json docs/index.html docs/dashboard_data.json
+          git rm -f --ignore-unmatch docs/ledger_latest.json
           if git diff --cached --quiet; then
             echo "今日無新交易日異動（週末或已結算），略過提交。"
           else
             git commit -m "chore(sim): daily AI paper trade update $(date -u +'%Y-%m-%d')"
-            git push
+            for i in 1 2 3; do
+              if git push; then
+                exit 0
+              fi
+              echo "推送衝突，執行 rebase 重試 ($i/3)..."
+              git pull --rebase --autostash origin main
+              sleep $((i * 3))
+            done
+            exit 1
           fi

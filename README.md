@@ -1,21 +1,13 @@
-# StockGuard-Cloud｜0 元雲端全自動 50 萬 AI 台股模擬實戰盤
+# StockGuard-Cloud v2.0｜0 元雲端全自動 50 萬 AI 台股模擬實戰盤
 
-電腦關機也能 24 小時在雲端連續跑幾個月！每逢台股週一至週五下午 `16:35`，GitHub Actions 自動醒來抓 30 檔主流台股盤後價量、6 條排雷紅旗與最新台灣財經新聞，執行 **起始 50 萬元＋每月 5 號自動入帳 2 萬元** 的 AI 模擬買賣，並與「同期無腦定期買 0050」同場 PK，自動更新手機友善傻瓜戰報網頁。
+電腦關機也能 24 小時在雲端連續跑幾個月！每逢台股週一至週五下午 `16:35`，GitHub Actions 自動喚醒掃描 **56 檔台股與 ETF＋0050 基準**（TWSE／TPEx 官方與 Yahoo 雙源交叉校驗、除權息／分割還原、FinMind 本地快取財報與 Google News 實體消歧新聞避雷），執行 **起始 50 萬元＋每月 5 號自動入帳 2 萬元** 的單位淨值（TWR）模擬買賣，與「同期無腦定期買 0050」公平 PK，並自動更新靜態戰報網頁。
 
-## 3 分鐘啟用 0 元全自動雲端運行
-1. 在您的 GitHub 建立一個專屬新倉庫（例：`stockguard-cloud`）。
-2. 將本資料夾 `d:\Projects\StockGuard-Cloud` 推送到該倉庫的 `main` 分支：
-   ```powershell
-   Set-Location d:\Projects\StockGuard-Cloud
-   git init -b main
-   git add .
-   git commit -m "feat: initialize StockGuard-Cloud 50w AI paper trader"
-   git remote add origin https://github.com/<您的帳號>/stockguard-cloud.git
-   git push -u origin main
-   ```
-3. 到 GitHub 倉庫頁開啟兩個開關：
-   - **Settings ➔ Pages**：Source 選 `Deploy from a branch`，Branch 選 `main`、資料夾選 `/docs`，按下 Save ➔ 1 分鐘後即可拿到您的手機專屬戰報網址 `https://<您的帳號>.github.io/stockguard-cloud/`！
-   - **Actions**：確認啟用 `StockGuard 每日盤後 AI 50萬模擬盤` 工作流（並可隨時點 `Run workflow` 手動觸發）。
+## v2.0 核心防作弊與保命架構
+- **單位淨值法（NAV / TWR）**：徹底消除每月 `+20,000` 元定投造成的假回撤稀釋，同時保留帳面賺賠金額。
+- **雙軌滯後解鎖（Hysteresis）**：連賠 3 筆（冷靜 10 交易日或贏 1 筆解鎖）或淨值回撤達 `-8%` 啟動熔斷保護（10% 單檔／最多 3 檔／風險 1%）；回撤收斂過 `-4%` 或滿 20 日且 0050 站回月線先升回中階緩衝（15%／4 檔／風險 1.5%）。
+- **台股零股微結構還原**：`< 1,000` 股零股自動計入 **0.2% 保守滑價**（買 +0.2%／賣 -0.2%）、遇一字跌停鎖死順延次一未鎖死開盤日出場、對稱跳空漲跌 `±3.5%` 放棄買進（不追高也不接隔夜爆雷刀）。
+- **除權息與分割還原**：現金股利即時入帳並等額下調停損線防誤殺（0050 股息自動再投入），遇拆股等比例調整股數與均價。
+- **不可竄改帳本與快照回滾**：每次推進新交易日前自動備份 `state/ledger_prev.json`，支援安全回滾重跑 `--rerun-last-day`、純重繪 `--render-only` 與離線單檔 `--standalone`。
 
 ## 如何增減 AI 操盤的台股名單
-直接編輯 [config/universe_30.json](./config/universe_30.json)，加入或移除台股代號（可直接在 GitHub 網頁版線上修改儲存），隔天 16:35 就會自動生效。
+直接編輯 [config/universe_30.json](./config/universe_30.json)（須使用檔頭 `canonical_sectors` 規範之統一產業枚舉，確保同產業上限 1 檔生效），隔天 16:35 即自動納入掃描。

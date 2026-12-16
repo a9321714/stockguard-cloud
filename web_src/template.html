@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>StockGuard 50萬 AI 台股模擬實戰看板</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none';">
+  <title>StockGuard 50萬 AI 台股模擬實戰看板 v2.0</title>
   <style>
     :root {
       --bg-canvas: rgb(250, 250, 251);
@@ -15,8 +16,7 @@
       --border-subtle: rgb(229, 231, 235);
       --border-strong: rgb(156, 163, 175);
       --accent-primary: rgb(37, 99, 235);
-      --status-ok-bg: rgb(236, 253, 245);
-      --status-ok-ink: rgb(4, 120, 87);
+      --accent-soft: rgb(239, 246, 255);
       --status-warn-bg: rgb(255, 251, 235);
       --status-warn-ink: rgb(180, 83, 9);
       --status-danger-bg: rgb(254, 242, 242);
@@ -46,7 +46,7 @@
     .num { font-variant-numeric: tabular-nums; }
     .up { color: var(--quote-up); }
     .down { color: var(--quote-down); }
-    .st-ok { color: var(--status-ok-ink); }
+    .st-info { color: var(--accent-primary); }
     .st-warn { color: var(--status-warn-ink); }
     .st-danger { color: var(--status-danger-ink); }
     .muted { color: var(--text-muted); }
@@ -85,13 +85,27 @@
     }
 
     .wrap {
-      max-width: 1040px;
+      max-width: 1060px;
       width: 100%;
       margin: 0 auto;
       padding: 20px 18px 48px;
       display: flex;
       flex-direction: column;
       gap: 20px;
+    }
+
+    /* Health & Freshness Banner */
+    .health-banner {
+      background: var(--status-warn-bg);
+      border: 1px solid rgb(253, 230, 138);
+      border-left: 4px solid var(--status-warn-ink);
+      border-radius: var(--radius-control);
+      padding: 10px 14px;
+      font-size: 13px;
+      color: rgb(120, 53, 15);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
 
     /* Clean Single-Layer Section Surface (Zero nested borders, zero shadow) */
@@ -126,9 +140,7 @@
       gap: 16px;
     }
 
-    .score-cell {
-      min-width: 0;
-    }
+    .score-cell { min-width: 0; }
 
     .score-label {
       font-size: 12px;
@@ -157,7 +169,20 @@
       background: var(--bg-surface-alt);
       border-left: 3px solid var(--accent-primary);
       border-radius: 4px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
+    }
+
+    .event-strip {
+      margin: 0 0 14px;
+      padding: 10px 14px;
+      background: var(--bg-canvas);
+      border-radius: var(--radius-control);
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 13px;
+      color: var(--text-secondary);
     }
 
     /* Order Instruction Rows */
@@ -203,19 +228,26 @@
     }
 
     .dot-buy { background: var(--accent-primary); }
-    .dot-sell { background: var(--status-danger-ink); }
-    .dot-ok { background: var(--status-ok-ink); }
+    .dot-sell { background: var(--status-warn-ink); }
+    .dot-info { background: var(--accent-primary); }
     .dot-warn { background: var(--status-warn-ink); }
     .dot-danger { background: var(--status-danger-ink); }
     .dot-muted { background: var(--text-muted); }
 
     .order-numbers {
       display: flex;
-      gap: 18px;
+      gap: 16px;
       flex-wrap: wrap;
       margin-top: 8px;
       font-size: 13.5px;
       color: var(--text-primary);
+    }
+
+    .odd-lot-note {
+      margin-top: 6px;
+      font-size: 12.5px;
+      color: var(--status-warn-ink);
+      font-weight: 600;
     }
 
     .order-reason {
@@ -292,6 +324,47 @@
       font-weight: 800;
     }
 
+    /* Radar Filter Toolbar */
+    .radar-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-control);
+      padding: 5px 10px;
+      font-size: 12.5px;
+      font-family: inherit;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .filter-btn:hover {
+      background: var(--bg-surface-alt);
+      color: var(--text-primary);
+    }
+
+    .filter-btn[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+      font-weight: 700;
+    }
+
     /* Equity PK Chart */
     .chart-wrap {
       width: 100%;
@@ -359,16 +432,28 @@
       min-width: 112px;
     }
 
+    .flag-detail-list {
+      margin: 8px 0 0;
+      padding: 8px 10px;
+      background: var(--bg-canvas);
+      border-radius: var(--radius-control);
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12.5px;
+    }
+
     .input-search {
-      width: 240px;
+      width: 220px;
       max-width: 100%;
-      min-height: 36px;
-      padding: 6px 10px;
+      min-height: 34px;
+      padding: 5px 10px;
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-control);
       background: var(--bg-surface);
       font-family: inherit;
-      font-size: 13.5px;
+      font-size: 13px;
     }
 
     .btn-link {
@@ -398,6 +483,18 @@
       font-size: 13.5px;
     }
 
+    .history-toggle {
+      margin-top: 20px;
+    }
+
+    .history-toggle summary {
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-primary);
+      padding: 6px 0;
+    }
+
     .disclaimer-foot {
       text-align: center;
       font-size: 12px;
@@ -415,7 +512,7 @@
       .tab-strip { gap: 14px; }
       table.clean-table { font-size: 12px; }
       table.clean-table th, table.clean-table td { padding: 8px 6px; }
-      table.clean-table td:first-child { min-width: 76px; }
+      table.clean-table td:first-child:not([colspan]) { min-width: 76px; }
     }
   </style>
 </head>
@@ -423,13 +520,16 @@
   <header class="top-header">
     <div class="brand-wrap">
       <h1 class="site-title">StockGuard 50萬 AI 實戰模擬盤</h1>
-      <span class="site-meta num" id="lbl_header_meta">載入中...</span>
+      <span class="site-meta num" id="lbl_header_meta">資料載入中...</span>
     </div>
-    <span class="site-meta" id="lbl_strategy_meta">穩健順勢＋新聞避雷派｜每日 16:35 自動結算</span>
+    <span class="site-meta" id="lbl_strategy_meta">穩健順勢＋新聞避雷派 v2.0｜每日 16:35 自動結算</span>
   </header>
 
   <main class="wrap">
-    <!-- Block 1: 10-Second Scoreboard PK (AI vs 0050) -->
+    <!-- Top System Health & Freshness Alert (Hidden when healthy) -->
+    <div class="health-banner" id="box_health_banner" role="status" hidden></div>
+
+    <!-- Block 1: 10-Second Scoreboard PK (TWR Primary + Dollar P&L) -->
     <section class="section-surface" aria-label="模擬盤績效總覽">
       <div class="section-head">
         <h2 class="section-title">目前戰績 PK（AI 主動操盤 vs 無腦定期買 0050）</h2>
@@ -442,47 +542,47 @@
           <div class="score-sub" id="lbl_deposit_hint">起始 50 萬＋每月 5 號 +2 萬</div>
         </div>
         <div class="score-cell">
-          <div class="score-label">AI 目前總資產</div>
+          <div class="score-label">AI 目前總資產（淨值 TWR）</div>
           <div class="score-val num" id="lbl_ai_equity">-</div>
           <div class="score-sub num" id="lbl_ai_ret">-</div>
         </div>
         <div class="score-cell">
-          <div class="score-label">同期無腦買 0050</div>
+          <div class="score-label">同期無腦買 0050（淨值 TWR）</div>
           <div class="score-val num" id="lbl_bench_equity">-</div>
           <div class="score-sub num" id="lbl_bench_ret">-</div>
         </div>
         <div class="score-cell">
-          <div class="score-label">AI 領先／落後 0050</div>
+          <div class="score-label">AI 領先／落後 0050（TWR）</div>
           <div class="score-val num" id="lbl_alpha">-</div>
           <div class="score-sub num" id="lbl_cash_sub">-</div>
         </div>
       </div>
     </section>
 
-    <!-- Block 2: Today's Plain-Language AI Order Instructions & News -->
+    <!-- Block 2: Today's Plain-Language AI Order Instructions & Transparency Log -->
     <section class="section-surface" aria-label="AI 明日模擬操作指令">
       <div class="section-head">
         <h2 class="section-title">今日 AI 盤後結論與「明日開盤模擬指令」</h2>
         <span class="site-meta num" id="lbl_order_date">-</span>
       </div>
       <div class="site-meta" id="lbl_regime_status" style="margin-bottom:10px;display:flex;align-items:center;gap:6px;">
-        <span class="dot dot-ok" id="lbl_regime_dot"></span>
+        <span class="dot dot-info" id="lbl_regime_dot"></span>
         <span id="lbl_regime_text">檢查風控檔位中...</span>
       </div>
       <div class="headline-lead" id="lbl_daily_headline">-</div>
+      <ul class="event-strip" id="grd_today_events" hidden></ul>
       <div class="order-list" id="grd_pending_orders"></div>
     </section>
 
-    <!-- Block 3: Switchable Details (Positions & Curve / 30-Stock News Radar / Ledger / Rules) -->
+    <!-- Block 3: Switchable Details -->
     <section class="section-surface" aria-label="詳細持股、新聞雷達與帳本">
       <div class="tab-bar">
         <div class="tab-strip" role="tablist" aria-label="詳細分頁">
           <a role="tab" tabindex="0" class="tab-link" data-tab="overview" aria-selected="true">持股與走勢 PK</a>
           <a role="tab" tabindex="0" class="tab-link" data-tab="radar" aria-selected="false" id="lbl_tab_radar">新聞雷達</a>
-          <a role="tab" tabindex="0" class="tab-link" data-tab="ledger" aria-selected="false">交易與入帳明細</a>
+          <a role="tab" tabindex="0" class="tab-link" data-tab="ledger" aria-selected="false">交易與對帳明細</a>
           <a role="tab" tabindex="0" class="tab-link" data-tab="rules" aria-selected="false">公開操盤規則</a>
         </div>
-        <input type="search" class="input-search" id="txt_radar_search" placeholder="搜尋代號或股名..." aria-label="搜尋新聞雷達" hidden>
       </div>
 
       <!-- Tab 1: Holdings & Equity Curve -->
@@ -491,8 +591,8 @@
           <canvas class="chart-canvas" id="cvs_equity"></canvas>
         </div>
         <div class="legend-row">
-          <span><span class="swatch" style="background:rgb(37, 99, 235);"></span>AI 模擬盤報酬率 (%)</span>
-          <span><span class="swatch" style="background:rgb(107, 114, 128);"></span>同期無腦買 0050 報酬率 (%)</span>
+          <span><span class="swatch" style="background:rgb(37, 99, 235);"></span>AI 策略淨值報酬率 TWR (%)</span>
+          <span><span class="swatch" style="background:rgb(107, 114, 128);"></span>同期 0050 淨值報酬率 TWR (%)</span>
           <span class="num" id="lbl_curve_span"></span>
         </div>
 
@@ -503,7 +603,7 @@
               <tr>
                 <th>標的</th>
                 <th>買進／成本</th>
-                <th>股數</th>
+                <th>股數／市值</th>
                 <th>現價／損益</th>
                 <th>停損線</th>
               </tr>
@@ -513,17 +613,27 @@
         </div>
       </div>
 
-      <!-- Tab 2: 30-Stock News & Red-Flag Radar -->
+      <!-- Tab 2: News & Red-Flag Radar with Filter & Expandable 6 Flags -->
       <div id="tab_radar" hidden>
+        <div class="radar-toolbar">
+          <div class="filter-group" id="grd_radar_filters" role="group" aria-label="雷達狀態篩選">
+            <button type="button" class="filter-btn" data-filter="ALL" aria-pressed="true">全部</button>
+            <button type="button" class="filter-btn" data-filter="PASS" aria-pressed="false">排雷通過</button>
+            <button type="button" class="filter-btn" data-filter="HELD" aria-pressed="false">目前持股</button>
+            <button type="button" class="filter-btn" data-filter="RED_FLAG" aria-pressed="false">紅旗淘汰</button>
+            <button type="button" class="filter-btn" data-filter="UNKNOWN" aria-pressed="false">資料異常</button>
+          </div>
+          <input type="search" class="input-search" id="txt_radar_search" placeholder="搜尋代號、股名或產業..." aria-label="搜尋新聞雷達">
+        </div>
         <div class="table-wrap">
           <table class="clean-table">
             <thead>
               <tr>
                 <th>標的</th>
                 <th>收盤／漲跌</th>
-                <th>排雷狀態（6 條底線）</th>
+                <th>排雷狀態</th>
                 <th>近 7 天新聞風向</th>
-                <th>新聞原文</th>
+                <th>排雷／新聞明細</th>
               </tr>
             </thead>
             <tbody id="grd_radar_tbody"></tbody>
@@ -531,7 +641,7 @@
         </div>
       </div>
 
-      <!-- Tab 3: Append-Only Trade & Deposit Ledger + Self-Diagnosis -->
+      <!-- Tab 3: Append-Only Ledger, Skipped Orders, 0050 Log & Self-Diagnosis -->
       <div id="tab_ledger" hidden>
         <div class="score-grid" style="margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--border-subtle);">
           <div class="score-cell">
@@ -545,9 +655,9 @@
             <div class="score-sub num" id="lbl_diag_avg">-</div>
           </div>
           <div class="score-cell">
-            <div class="score-label">歷史最大回撤 (MDD)</div>
-            <div class="score-val num st-danger" id="lbl_diag_mdd">0.00%</div>
-            <div class="score-sub">回撤逾 -8% 自動降倉熔斷</div>
+            <div class="score-label">淨值最大回撤 (TWR MDD)</div>
+            <div class="score-val num muted" id="lbl_diag_mdd">0.00%</div>
+            <div class="score-sub" id="lbl_diag_mdd_hint">淨值法排除月存稀釋，回撤 -8% 熔斷</div>
           </div>
           <div class="score-cell">
             <div class="score-label">敗因自動診斷結論</div>
@@ -555,7 +665,7 @@
           </div>
         </div>
 
-        <h3 class="section-title" style="margin:0 0 10px;font-size:15px;">模擬買賣成交紀錄（含真實手續費 0.1425% 與證交稅 0.3%／ETF 0.1%）</h3>
+        <h3 class="section-title" style="margin:0 0 10px;font-size:15px;" id="lbl_trades_heading">模擬買賣成交紀錄</h3>
         <div class="table-wrap">
           <table class="clean-table">
             <thead>
@@ -586,18 +696,43 @@
             <tbody id="grd_deposits_tbody"></tbody>
           </table>
         </div>
+
+        <h3 class="section-title" style="margin:22px 0 10px;font-size:15px;">除權息現金股利與股票分割紀錄</h3>
+        <div class="table-wrap">
+          <table class="clean-table">
+            <thead>
+              <tr>
+                <th>除權息日</th>
+                <th>帳戶／標的</th>
+                <th>事件類型</th>
+                <th>入帳金額／調整說明</th>
+              </tr>
+            </thead>
+            <tbody id="grd_dividends_tbody"></tbody>
+          </table>
+        </div>
+
+        <details class="history-toggle" open>
+          <summary>近 30 日每日戰報、流標取消單與 0050 買入對帳</summary>
+          <div class="table-wrap" style="margin-top:10px;">
+            <table class="clean-table">
+              <thead>
+                <tr>
+                  <th>交易日</th>
+                  <th>風控檔位</th>
+                  <th>當日結論與流標／0050 動態</th>
+                  <th>AI／0050 TWR</th>
+                </tr>
+              </thead>
+              <tbody id="grd_history_tbody"></tbody>
+            </table>
+          </div>
+        </details>
       </div>
 
-      <!-- Tab 4: Transparent Rules -->
+      <!-- Tab 4: Dynamic SSOT Transparent Rules -->
       <div id="tab_rules" hidden>
-        <ul class="rules-list">
-          <li><strong>資金規則</strong>：起始本金 500,000 元，每個月 5 號（若遇假日順延次一開盤日）自動入帳 20,000 元；同期對照組 0050 也一模一樣同步入帳並於隔日開盤買進，保證 100% 公平對決。</li>
-          <li><strong>零作弊成交制</strong>：AI 每天週一至週五 16:35 盤後檢視市場，開出「明日開盤模擬委託單」，下一個交易日一律依真實開盤價成交，並真實扣除券商手續費 0.1425%（低消 20 元）與賣出證交稅 0.3%（ETF 0.1%）。</li>
-          <li><strong>6 條波段排雷底線（必須全過才准買）</strong>：① 站上 60MA 季線不接落刀、② 季線正乖離 ≤ +15% 防追高、③ 20 日均成交額 ≥ 3,000 萬、④ 本業營業利益為正、⑤ 營業現金流未連 3 季為負、⑥ 月營收未連 3 月 YoY 衰退；並需站上 20MA 月線。</li>
-          <li><strong>新聞利多加分與重大利空避雷</strong>：自動抓取 Google News 近 7 天台灣中文財經新聞；凡出現明顯負面利空（下修財測、虧損、砍單、違約、重挫等）直接一票否決不買；利多新聞則用於幫排雷通過股加分排序，但絕不因利多而放寬追高紅旗。</li>
-          <li><strong>保命進化包 v1.1（自動止血防連賠）</strong>：① 大盤 0050 跌破季線時自動減速（單檔上限降為 10%、最多 3 檔）；② 連賠 3 筆或回撤超過 -8% 自動啟動熔斷保護（單筆風險減半至 1%）；③ 隔日開盤跳空大漲超過 +3.5% 自動放棄買進（防利多誘多出貨）；④ 相同產業族群最多同時持 1 檔強制分散。</li>
-          <li><strong>部位上限與只上不下的停損紀律</strong>：正常模式最多持有 5 檔、單檔上限 20%、單筆風險 ≤ 2%；盤中觸及停損遇跳空低開誠實照開盤價認賠；帳面獲利達 +8% 以上自動啟動移動停利（只准上移鎖利，絕不下移凹單）。</li>
-        </ul>
+        <ul class="rules-list" id="grd_rules_list"></ul>
       </div>
     </section>
 
@@ -607,7 +742,9 @@
   </main>
 
   <script>
-    const LEDGER = __LEDGER_JSON__;
+    window.__STANDALONE_DATA__ = __STANDALONE_JSON__;
+    let DATA = null;
+    let RADAR_FILTER = "ALL";
 
     function escHtml(v) {
       return String(v == null ? "" : v)
@@ -616,6 +753,25 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
+    }
+
+    function safeUrl(u) {
+      if (!u || typeof u !== "string") return "";
+      try {
+        const parsed = new URL(u.trim());
+        if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+          return parsed.href;
+        }
+      } catch (_) {}
+      return "";
+    }
+
+    function renderSafeLink(title, url) {
+      const clean = safeUrl(url);
+      if (clean) {
+        return `<a href="${escHtml(clean)}" target="_blank" rel="noopener noreferrer">${escHtml(title)}</a>`;
+      }
+      return `<span>${escHtml(title)}</span>`;
     }
 
     function fmtMoney(n) {
@@ -629,15 +785,73 @@
       return `${arrow} ${sign}${n.toFixed(2)}%`;
     }
 
+    // Strict Taiwan color semantics: red = up/gain/bullish, green = down/loss/bearish
     function pctClass(p) {
       const n = Number(p || 0);
       return n > 0 ? "up" : (n < 0 ? "down" : "muted");
     }
 
+    function fmtShares(shares) {
+      const s = Number(shares || 0);
+      const lots = (s / 1000).toFixed(2);
+      if (s > 0 && s < 1000) {
+        return `【零股】${s.toLocaleString("en-US")} 股（${lots} 張）`;
+      }
+      return `${s.toLocaleString("en-US")} 股（${lots} 張）`;
+    }
+
+    function newsClass(sentiment, hardVeto) {
+      if (hardVeto || sentiment === "NEGATIVE") return "down";
+      if (sentiment === "POSITIVE") return "up";
+      if (sentiment === "FETCH_FAILED") return "st-warn";
+      return "muted";
+    }
+
+    function renderHealthBanner() {
+      const box = document.getElementById("box_health_banner");
+      const alerts = [];
+      const health = DATA.data_health || {};
+      const lastDate = DATA.last_trade_date || "";
+
+      if (lastDate && /^\d{4}-\d{2}-\d{2}$/.test(lastDate)) {
+        const nowTpe = new Date(Date.now() + 8 * 3600 * 1000);
+        const todayIso = nowTpe.toISOString().slice(0, 10);
+        const diffDays = Math.floor((Date.parse(todayIso) - Date.parse(lastDate)) / 86400000);
+        if (diffDays > 3) {
+          alerts.push(`資料新鮮度提醒：最新結算日為 ${lastDate}（距今已 ${diffDays} 個日曆日），可能適逢台股連假休市或排程待補跑。`);
+        }
+      }
+
+      if ((health.news_failed_count || 0) > 0) {
+        alerts.push(`新聞避雷降級：本日有 ${health.news_failed_count} 檔新聞抓取異常，已啟動 Fail-Closed 暫緩新倉，既有持股停損照常運作。`);
+      }
+
+      const stalePos = (DATA.latest_positions_view || []).filter(p => p.quote_stale);
+      if (stalePos.length > 0) {
+        alerts.push(`持股報價缺值提醒：${stalePos.map(p => `${p.code} ${p.name}`).join("、")} 當日無有效報價（疑似停牌），已沿用前收盤估值並保留未成交賣單。`);
+      }
+
+      if ((health.unknown_count || 0) > 0) {
+        alerts.push(`資料缺失提醒：候選池有 ${health.unknown_count} 檔財報或行情暫缺（已自動阻擋買進），可至「新聞雷達」點選「資料異常」檢視。`);
+      }
+
+      if ((health.warnings || []).length > 0) {
+        alerts.push(`雙源價差校驗：${health.warnings.slice(0, 2).join("；")}`);
+      }
+
+      if (alerts.length === 0) {
+        box.hidden = true;
+        box.innerHTML = "";
+        return;
+      }
+      box.hidden = false;
+      box.innerHTML = alerts.map(msg => `<div>${escHtml(msg)}</div>`).join("");
+    }
+
     function renderScoreboard() {
-      const curve = LEDGER.equity_curve || [];
+      const curve = DATA.equity_curve || [];
       const latest = curve[curve.length - 1] || {
-        date: LEDGER.last_trade_date || "-",
+        date: DATA.last_trade_date || "-",
         total_invested: 500000,
         ai_equity: 500000,
         ai_return_pct: 0,
@@ -649,63 +863,86 @@
       };
 
       document.getElementById("lbl_header_meta").textContent =
-        `最新結算：${latest.date}｜更新：${LEDGER.updated_at || "-"}`;
+        `最新結算：${latest.date}｜更新：${DATA.updated_at || "-"}`;
       document.getElementById("lbl_running_days").textContent =
-        `起跑日 ${LEDGER.started_at || "-"}｜已運行 ${curve.length} 個交易日`;
+        `起跑日 ${DATA.started_at || "-"}｜已運行 ${curve.length} 個交易日`;
 
       document.getElementById("lbl_invested").textContent = fmtMoney(latest.total_invested);
-      const depCnt = Math.max(0, (LEDGER.deposits || []).length - 1);
+      const depCnt = Math.max(0, (DATA.deposits || []).length - 1);
       document.getElementById("lbl_deposit_hint").textContent =
         `起始 50 萬＋已入帳 ${depCnt} 次月存 2 萬`;
 
       document.getElementById("lbl_ai_equity").textContent = fmtMoney(latest.ai_equity);
       const aiPnl = latest.ai_equity - latest.total_invested;
       const aiRetEl = document.getElementById("lbl_ai_ret");
-      aiRetEl.textContent = `${fmtPct(latest.ai_return_pct)}（${aiPnl >= 0 ? "+" : ""}${Math.round(aiPnl).toLocaleString("en-US")} 元）`;
+      aiRetEl.textContent = `TWR ${fmtPct(latest.ai_return_pct)}（帳面 ${aiPnl >= 0 ? "+" : ""}${Math.round(aiPnl).toLocaleString("en-US")} 元）`;
       aiRetEl.className = `score-sub num ${pctClass(latest.ai_return_pct)}`;
 
       document.getElementById("lbl_bench_equity").textContent = fmtMoney(latest.bench_equity);
       const bPnl = latest.bench_equity - latest.total_invested;
       const bRetEl = document.getElementById("lbl_bench_ret");
-      bRetEl.textContent = `${fmtPct(latest.bench_return_pct)}（${bPnl >= 0 ? "+" : ""}${Math.round(bPnl).toLocaleString("en-US")} 元）`;
+      bRetEl.textContent = `TWR ${fmtPct(latest.bench_return_pct)}（帳面 ${bPnl >= 0 ? "+" : ""}${Math.round(bPnl).toLocaleString("en-US")} 元）`;
       bRetEl.className = `score-sub num ${pctClass(latest.bench_return_pct)}`;
 
       const alphaEl = document.getElementById("lbl_alpha");
       const a = Number(latest.alpha_pct || 0);
       alphaEl.textContent = `${a >= 0 ? "+" : ""}${a.toFixed(2)}%`;
-      alphaEl.className = `score-val num ${a > 0 ? "st-ok" : (a < 0 ? "st-danger" : "muted")}`;
-      const reg = LEDGER.risk_regime || { mode: "NORMAL", label: "正常順勢模式", max_positions: 5 };
+      alphaEl.className = `score-val num ${pctClass(a)}`;
+
+      const reg = DATA.risk_regime || { mode: "NORMAL", label: "正常順勢模式", max_positions: 5 };
       const rDot = document.getElementById("lbl_regime_dot");
       const rTxt = document.getElementById("lbl_regime_text");
       if (rDot && rTxt) {
-        rDot.className = reg.mode === "CIRCUIT_BREAKER" ? "dot dot-danger" : (reg.mode === "BEAR_DEFENSIVE" ? "dot dot-warn" : "dot dot-ok");
+        rDot.className = reg.mode === "CIRCUIT_BREAKER"
+          ? "dot dot-danger"
+          : (reg.mode === "BEAR_DEFENSIVE" || reg.mode === "RECOVERY_BUFFER" ? "dot dot-warn" : "dot dot-info");
         rTxt.textContent = reg.label || "正常順勢模式";
       }
       document.getElementById("lbl_cash_sub").textContent =
-        `AI 可用現金 ${Math.round(latest.cash / 10000 * 10) / 10} 萬｜持股 ${latest.positions_count} / ${reg.max_positions || 5} 檔`;
+        `AI 可用現金 ${(latest.cash / 10000).toFixed(1)} 萬｜持股 ${latest.positions_count} / ${reg.max_positions || 5} 檔`;
     }
 
     function renderPendingOrders() {
-      const report = (LEDGER.daily_reports || [])[0] || {};
-      const orders = (LEDGER.ai_account && LEDGER.ai_account.pending_orders) || [];
-      document.getElementById("lbl_order_date").textContent = `資料基準日：${LEDGER.last_trade_date || "-"}`;
-      document.getElementById("lbl_daily_headline").textContent =
-        report.headline || "尚無當日操盤結論。";
+      const report = (DATA.daily_reports || [])[0] || {};
+      const orders = (DATA.ai_account && DATA.ai_account.pending_orders) || [];
+      const slipPct = (DATA.rules && DATA.rules.odd_lot_slippage_pct) || 0.2;
+      document.getElementById("lbl_order_date").textContent = `資料基準日：${DATA.last_trade_date || "-"}`;
+      document.getElementById("lbl_daily_headline").textContent = report.headline || "尚無當日操盤結論。";
+
+      // Transparent execution / skipped / dividend / 0050 log for today
+      const evEl = document.getElementById("grd_today_events");
+      const evLines = [];
+      (report.executed_trades || []).forEach(t => {
+        const act = t.action === "BUY" ? "買進成交" : "賣出成交";
+        evLines.push(`[AI ${act}] ${t.code} ${t.name} ${fmtShares(t.shares)} @ ${t.price} 元`);
+      });
+      (report.skipped_orders || []).forEach(s => evLines.push(`[取消／順延] ${s}`));
+      (report.dividends || []).forEach(d => evLines.push(`[除權息／分割] ${d.note || ""}`));
+      (report.bench_events || []).forEach(b => evLines.push(`[0050 動態] ${b}`));
+      if (evLines.length > 0) {
+        evEl.hidden = false;
+        evEl.innerHTML = evLines.map(line => `<li>${escHtml(line)}</li>`).join("");
+      } else {
+        evEl.hidden = true;
+        evEl.innerHTML = "";
+      }
 
       const box = document.getElementById("grd_pending_orders");
       if (orders.length === 0) {
-        box.innerHTML = `<div class="muted" style="font-size:13.5px;">目前沒有排定明日開盤買進或賣出委託單。AI 會持續保留現金，等待符合 6 條排雷且無新聞利空的優質波段機會。</div>`;
+        box.innerHTML = `<div class="muted" style="font-size:13.5px;">目前沒有排定明日開盤買進或賣出委託單。AI 會持續保留現金，等待符合排雷底線且無新聞利空的優質波段機會。</div>`;
         return;
       }
 
       box.innerHTML = orders.map(o => {
         const isBuy = o.action === "BUY";
+        const isOddLot = Number(o.est_shares || 0) > 0 && Number(o.est_shares || 0) < 1000;
         const dotCls = isBuy ? "dot-buy" : "dot-sell";
+        const actionCls = isBuy ? "st-info" : "st-warn";
         const actionLbl = isBuy ? "預計明日開盤買進" : "預計明日開盤賣出";
         const newsHtml = (o.news_items && o.news_items.length > 0)
           ? `<ul class="news-list">` + o.news_items.map(n => {
-              const sCls = n.sentiment === "POSITIVE" ? "st-ok" : (n.sentiment === "NEGATIVE" ? "st-danger" : "muted");
-              return `<li class="news-item"><span class="${sCls}" style="font-weight:700;">[${escHtml(n.label)}]</span><a href="${escHtml(n.link)}" target="_blank" rel="noopener">${escHtml(n.title)}</a><span class="muted num">${escHtml(n.date)} ${escHtml(n.source)}</span></li>`;
+              const sCls = newsClass(n.sentiment, false);
+              return `<li class="news-item"><span class="${sCls}" style="font-weight:700;">[${escHtml(n.label)}]</span>${renderSafeLink(n.title, n.link)}<span class="muted num">${escHtml(n.date)} ${escHtml(n.source || "")}</span></li>`;
             }).join("") + `</ul>`
           : "";
 
@@ -714,15 +951,17 @@
             <div class="order-top">
               <div class="order-action-line">
                 <span class="dot ${dotCls}"></span>
-                <span>${escHtml(actionLbl)}：${escHtml(o.code)} ${escHtml(o.name)}</span>
+                <span class="${actionCls}">${escHtml(actionLbl)}</span>
+                <span>${escHtml(o.code)} ${escHtml(o.name)}</span>
               </div>
               <span class="site-meta">${escHtml(o.news_summary || "")}</span>
             </div>
             <div class="order-numbers num">
-              <span>參考價：<strong>${escHtml(o.est_price)} 元</strong></span>
-              <span>預計數量：<strong>${Number(o.est_shares || 0).toLocaleString("en-US")} 股</strong>（約 ${(Number(o.est_amount || 0) / 10000).toFixed(1)} 萬元）</span>
-              ${isBuy ? `<span>預設停損防守線：<strong class="st-danger">${escHtml(o.stop_price)} 元</strong>（預估風險 ${escHtml(o.est_risk_pct)}%）</span>` : ""}
+              <span>參考收盤價：<strong>${escHtml(o.est_price)} 元</strong></span>
+              <span>預計數量：<strong>${escHtml(fmtShares(o.est_shares))}</strong>（約 ${(Number(o.est_amount || 0) / 10000).toFixed(1)} 萬元）</span>
+              ${isBuy ? `<span>預設停損防守線：<strong>${escHtml(o.stop_price)} 元</strong>（預估風險 ${escHtml(o.est_risk_pct)}%）</span>` : ""}
             </div>
+            ${isOddLot ? `<div class="odd-lot-note">零股防呆提醒：本筆為盤中零股委託（非整張），台股 09:10 起撮合、禁現股當沖（隔日起啟動停損），模擬成交已內含 ${slipPct}% 零股保守滑價。</div>` : ""}
             <div class="order-reason"><strong>AI 白話理由：</strong>${escHtml(o.reason)}</div>
             ${newsHtml}
           </div>
@@ -732,7 +971,7 @@
 
     function drawEquityChart() {
       const canvas = document.getElementById("cvs_equity");
-      const curve = LEDGER.equity_curve || [];
+      const curve = (DATA && DATA.equity_curve) || [];
       const rect = canvas.parentElement.getBoundingClientRect();
       const w = Math.max(280, Math.floor(rect.width));
       const h = Math.max(180, Math.floor(rect.height));
@@ -745,9 +984,9 @@
 
       if (curve.length === 0) return;
       document.getElementById("lbl_curve_span").textContent =
-        curve.length === 1 ? `起跑首日：${curve[0].date}（累積多日後自動展開 PK 走勢線）` : `${curve[0].date} ～ ${curve[curve.length - 1].date}`;
+        curve.length === 1 ? `起跑首日：${curve[0].date}（累積多日後自動展開 TWR PK 走勢線）` : `${curve[0].date} ～ ${curve[curve.length - 1].date}`;
 
-      const padL = 46, padR = 16, padT = 18, padB = 26;
+      const padL = 48, padR = 16, padT = 18, padB = 26;
       const plotW = w - padL - padR;
       const plotH = h - padT - padB;
       const vals = [];
@@ -759,7 +998,6 @@
       const yOf = v => padT + (maxV - v) / (maxV - minV) * plotH;
       const xOf = i => curve.length === 1 ? padL + plotW / 2 : padL + (i / (curve.length - 1)) * plotW;
 
-      // Grid & Zero line
       ctx.strokeStyle = "rgb(229, 231, 235)";
       ctx.fillStyle = "rgb(107, 114, 128)";
       ctx.font = "11px Consolas, monospace";
@@ -785,7 +1023,6 @@
         });
         ctx.stroke();
         ctx.setLineDash([]);
-        // Endpoint dot
         const last = curve[curve.length - 1];
         ctx.fillStyle = color;
         ctx.beginPath();
@@ -798,74 +1035,112 @@
 
     function renderPositions() {
       const tbody = document.getElementById("grd_positions_tbody");
-      const pos = LEDGER.latest_positions_view || [];
+      const pos = DATA.latest_positions_view || [];
       if (pos.length === 0) {
         tbody.innerHTML = `<tr><td colspan="5" class="muted" style="text-align:center;padding:24px;">目前尚未持有模擬股票（等待明日開盤執行上述預掛買單，或目前空手觀望中）。</td></tr>`;
         return;
       }
       tbody.innerHTML = pos.map(p => `
         <tr>
-          <td><strong>${escHtml(p.code)} ${escHtml(p.name)}</strong><div class="site-meta">${escHtml(p.sector || "")}</div></td>
+          <td><strong>${escHtml(p.code)} ${escHtml(p.name)}</strong><div class="site-meta">${escHtml(p.sector || "")}${p.quote_stale ? "｜今日缺價沿用前收" : ""}</div></td>
           <td class="num">${escHtml(p.entry_date)}<div class="site-meta">進價 ${escHtml(p.entry_price)} 元</div></td>
-          <td class="num">${Number(p.shares).toLocaleString("en-US")} 股<div class="site-meta">${fmtMoney(p.market_value)}</div></td>
+          <td class="num">${escHtml(fmtShares(p.shares))}<div class="site-meta">${fmtMoney(p.market_value)}</div></td>
           <td class="num"><strong>${escHtml(p.current_price)} 元</strong><div class="${pctClass(p.unrealized_pct)}">${fmtPct(p.unrealized_pct)}（${p.unrealized_pnl >= 0 ? "+" : ""}${Math.round(p.unrealized_pnl).toLocaleString("en-US")}）</div></td>
-          <td class="num"><strong class="${p.trailing_active ? "st-ok" : "st-danger"}">${escHtml(p.stop_price)} 元</strong><div class="site-meta">${p.trailing_active ? "移動停利鎖盈中" : "初始停損防守"}</div></td>
+          <td class="num"><strong class="${p.trailing_active ? "st-info" : ""}">${escHtml(p.stop_price)} 元</strong><div class="site-meta">${p.trailing_active ? "移動停利鎖盈中" : "初始停損防守"}</div></td>
         </tr>
       `).join("");
     }
 
     function renderRadar(filterText = "") {
-      const totalRadar = (LEDGER.latest_radar || []).length;
+      const allRadar = DATA.latest_radar || [];
       const tabRadar = document.getElementById("lbl_tab_radar");
-      if (tabRadar) tabRadar.textContent = `${totalRadar} 檔新聞雷達`;
+      if (tabRadar) tabRadar.textContent = `${allRadar.length} 檔新聞雷達`;
+
+      const heldSet = new Set(((DATA.ai_account && DATA.ai_account.positions) || []).map(p => p.code));
       const q = filterText.trim().toLowerCase();
-      const rows = (LEDGER.latest_radar || []).filter(s =>
-        !q || s.code.toLowerCase().includes(q) || s.name.toLowerCase().includes(q)
-      );
+      const rows = allRadar.filter(s => {
+        if (RADAR_FILTER === "PASS" && s.overall_status !== "PASS") return false;
+        if (RADAR_FILTER === "HELD" && !heldSet.has(s.code)) return false;
+        if (RADAR_FILTER === "RED_FLAG" && s.overall_status !== "RED_FLAG") return false;
+        if (RADAR_FILTER === "UNKNOWN" && s.overall_status !== "UNKNOWN" && (s.news || {}).news_status !== "FETCH_FAILED") return false;
+        if (!q) return true;
+        return s.code.toLowerCase().includes(q)
+          || s.name.toLowerCase().includes(q)
+          || (s.sector || "").toLowerCase().includes(q);
+      });
+
       const tbody = document.getElementById("grd_radar_tbody");
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="muted" style="text-align:center;padding:24px;">目前篩選條件下沒有符合的標的。</td></tr>`;
+        return;
+      }
+
       tbody.innerHTML = rows.map((s, idx) => {
-        let dot = "dot-ok", cls = "st-ok", lbl = "排雷通過";
+        let dot = "dot-info", cls = "st-info", lbl = "排雷通過";
         if (s.overall_status === "RED_FLAG") { dot = "dot-danger"; cls = "st-danger"; lbl = `${s.red_count} 條紅旗`; }
         else if (s.overall_status === "UNKNOWN") { dot = "dot-warn"; cls = "st-warn"; lbl = "資料缺失"; }
+
         const news = s.news || {};
-        const nCls = news.hard_veto ? "st-danger" : (news.mood === "POSITIVE" ? "st-ok" : "muted");
-        const hasItems = (news.items || []).length > 0;
-        const newsDetails = hasItems
+        const nCls = newsClass(news.mood, news.hard_veto);
+        const hasNews = (news.items || []).length > 0;
+        const flags = s.flags || [];
+
+        const flagDetails = flags.length > 0
+          ? `<ul class="flag-detail-list" id="rflags_${idx}" hidden>` + flags.map(f => {
+              const fCls = f.status === "RED_FLAG" ? "st-danger" : (f.status === "UNKNOWN" ? "st-warn" : "st-info");
+              const fTag = f.status === "RED_FLAG" ? "紅旗" : (f.status === "UNKNOWN" ? "缺值" : "通過");
+              return `<li><strong class="${fCls}">[${fTag}] ${escHtml(f.name)}</strong>：${escHtml(f.summary)}</li>`;
+            }).join("") + `</ul>`
+          : "";
+
+        const newsDetails = hasNews
           ? `<ul class="news-list" id="rnews_${idx}" hidden>` + news.items.map(n =>
-              `<li class="news-item"><span class="${n.sentiment === "POSITIVE" ? "st-ok" : (n.sentiment === "NEGATIVE" ? "st-danger" : "muted")}" style="font-weight:700;">[${escHtml(n.label)}]</span><a href="${escHtml(n.link)}" target="_blank" rel="noopener">${escHtml(n.title)}</a><span class="muted num">${escHtml(n.date)}</span></li>`
+              `<li class="news-item"><span class="${newsClass(n.sentiment, false)}" style="font-weight:700;">[${escHtml(n.label)}]</span>${renderSafeLink(n.title, n.link)}<span class="muted num">${escHtml(n.date)} ${escHtml(n.source || "")}</span></li>`
             ).join("") + `</ul>`
           : "";
+
         return `
           <tr>
-            <td><strong>${escHtml(s.code)} ${escHtml(s.name)}</strong><div class="site-meta">${escHtml(s.sector || "")}</div></td>
-            <td class="num"><strong>${s.raw_close ?? "-"}</strong><div class="${pctClass(s.change_pct)}">${s.change_pct != null ? fmtPct(s.change_pct) : "-"}</div></td>
-            <td><span class="${cls}" style="font-weight:700;"><span class="dot ${dot}" style="margin-right:5px;"></span>${escHtml(lbl)}</span><div class="site-meta num">季線乖離 ${s.bias60_pct != null ? (s.bias60_pct >= 0 ? "+" : "") + s.bias60_pct.toFixed(1) + "%" : "缺失"}</div></td>
+            <td><strong>${escHtml(s.code)} ${escHtml(s.name)}</strong><div class="site-meta">${escHtml(s.sector || "")}${heldSet.has(s.code) ? "｜持股中" : ""}</div></td>
+            <td class="num" style="white-space:nowrap;"><strong>${s.raw_close ?? "-"}</strong><div class="${pctClass(s.change_pct)}">${s.change_pct != null ? fmtPct(s.change_pct) : "-"}</div></td>
+            <td><span class="${cls}" style="font-weight:700;"><span class="dot ${dot}" style="margin-right:5px;"></span>${escHtml(lbl)}</span><div class="site-meta num">季線乖離 ${s.bias60_pct != null ? (s.bias60_pct >= 0 ? "+" : "") + s.bias60_pct.toFixed(1) + "%" : "缺失"}</div>${flagDetails}</td>
             <td><span class="${nCls}" style="font-weight:600;">${escHtml(news.mood_label || "-")}</span>${newsDetails}</td>
-            <td>${hasItems ? `<button type="button" class="btn-link" data-toggle-news="${idx}">看 ${news.items.length} 則新聞</button>` : `<span class="muted">-</span>`}</td>
+            <td style="white-space:nowrap;">
+              <button type="button" class="btn-link" data-toggle-flags="${idx}">排雷(${flags.length})</button>
+              ${hasNews ? `<button type="button" class="btn-link" data-toggle-news="${idx}">新聞(${news.items.length})</button>` : ""}
+            </td>
           </tr>
         `;
       }).join("");
     }
 
     function renderLedgerTables() {
-      const reg = LEDGER.risk_regime || {};
+      const reg = DATA.risk_regime || {};
+      const rules = DATA.rules || {};
+      document.getElementById("lbl_trades_heading").textContent =
+        `模擬買賣成交紀錄（手續費 ${rules.fee_rate_pct || 0.1425}%、證交稅 ${rules.tax_rate_stock_pct || 0.3}%／ETF ${rules.tax_rate_etf_pct || 0.1}%、零股滑價 ${rules.odd_lot_slippage_pct || 0.2}%）`;
+
       document.getElementById("lbl_diag_winrate").textContent = reg.win_rate_pct != null ? `${reg.win_rate_pct}%` : "累積中";
       document.getElementById("lbl_diag_closed").textContent = `已完結 ${reg.closed_trades || 0} 筆｜連賠 ${reg.consecutive_losses || 0} 筆`;
       document.getElementById("lbl_diag_payoff").textContent = reg.payoff_ratio != null ? `${reg.payoff_ratio} 倍` : "累積中";
       document.getElementById("lbl_diag_avg").textContent = `均賺 ${Number(reg.avg_win_twd || 0).toLocaleString("en-US")}／均賠 ${Number(reg.avg_loss_twd || 0).toLocaleString("en-US")}`;
-      document.getElementById("lbl_diag_mdd").textContent = `${Number(reg.max_drawdown_pct || 0).toFixed(2)}%`;
-      document.getElementById("lbl_diag_note").textContent = reg.diagnosis || "樣本累積中，堅守原規則不提前亂改參數。";
 
-      const trades = ((LEDGER.ai_account && LEDGER.ai_account.trade_history) || []).slice().reverse();
+      const mddVal = Number(reg.max_drawdown_pct || 0);
+      const mddEl = document.getElementById("lbl_diag_mdd");
+      mddEl.textContent = `${mddVal.toFixed(2)}%`;
+      mddEl.className = `score-val num ${mddVal <= -8 ? "st-danger" : (mddVal <= -4 ? "st-warn" : "muted")}`;
+      document.getElementById("lbl_diag_note").textContent = reg.diagnosis || "樣本累積中，滿 20 筆前堅守原規則不提前亂調參數。";
+
+      const trades = ((DATA.ai_account && DATA.ai_account.trade_history) || []).slice().reverse();
       const tBody = document.getElementById("grd_trades_tbody");
       if (trades.length === 0) {
-        tBody.innerHTML = `<tr><td colspan="6" class="muted" style="text-align:center;padding:24px;">首日尚未有歷史成交紀錄，明天開盤成交後將永久記帳於此。</td></tr>`;
+        tBody.innerHTML = `<tr><td colspan="6" class="muted" style="text-align:center;padding:24px;">首日尚未有歷史成交紀錄，次一交易日開盤成交後將永久記帳於此。</td></tr>`;
       } else {
         tBody.innerHTML = trades.map(t => `
           <tr>
             <td class="num">${escHtml(t.date)}</td>
-            <td><strong class="${t.action === "BUY" ? "st-ok" : "st-danger"}">${t.action === "BUY" ? "買進" : "賣出"}</strong> ${escHtml(t.code)} ${escHtml(t.name)}</td>
-            <td class="num">${escHtml(t.price)} × ${Number(t.shares).toLocaleString("en-US")} 股</td>
+            <td><strong class="${t.action === "BUY" ? "st-info" : "st-warn"}">${t.action === "BUY" ? "買進" : "賣出"}</strong> ${escHtml(t.code)} ${escHtml(t.name)}</td>
+            <td class="num">${escHtml(t.price)} × ${escHtml(fmtShares(t.shares))}</td>
             <td class="num">${Number((t.fee || 0) + (t.tax || 0)).toLocaleString("en-US")} 元</td>
             <td class="num">${t.pnl != null ? `<strong class="${pctClass(t.pnl)}">${t.pnl >= 0 ? "+" : ""}${Math.round(t.pnl).toLocaleString("en-US")} (${fmtPct(t.pnl_pct)})</strong>` : "-"}</td>
             <td>${escHtml(t.reason || "")}</td>
@@ -873,7 +1148,7 @@
         `).join("");
       }
 
-      const deps = (LEDGER.deposits || []).slice().reverse();
+      const deps = (DATA.deposits || []).slice().reverse();
       document.getElementById("grd_deposits_tbody").innerHTML = deps.map(d => `
         <tr>
           <td class="num">${escHtml(d.date)}</td>
@@ -882,10 +1157,62 @@
           <td>${escHtml(d.note || "")}</td>
         </tr>
       `).join("");
+
+      const divs = (DATA.dividends || []).slice().reverse();
+      const divBody = document.getElementById("grd_dividends_tbody");
+      if (divs.length === 0) {
+        divBody.innerHTML = `<tr><td colspan="4" class="muted" style="text-align:center;padding:18px;">目前尚未遇到持股或 0050 除權息／分割日。</td></tr>`;
+      } else {
+        divBody.innerHTML = divs.map(d => `
+          <tr>
+            <td class="num">${escHtml(d.date)}</td>
+            <td>${escHtml(d.account === "BENCH_0050" ? "0050 對照組" : "AI 帳戶")}｜${escHtml(d.code)} ${escHtml(d.name || "")}</td>
+            <td>${d.type === "SPLIT" ? "股票分割／除權" : "現金股利除息"}</td>
+            <td>${escHtml(d.note || "")}</td>
+          </tr>
+        `).join("");
+      }
+
+      const history = (DATA.daily_reports || []).slice(0, 30);
+      const hBody = document.getElementById("grd_history_tbody");
+      hBody.innerHTML = history.map(r => {
+        const extras = [];
+        if ((r.executed_trades || []).length) extras.push(`成交 ${r.executed_trades.length} 筆`);
+        (r.skipped_orders || []).forEach(s => extras.push(`取消/順延：${s}`));
+        (r.bench_events || []).forEach(b => extras.push(`0050：${b}`));
+        return `
+          <tr>
+            <td class="num">${escHtml(r.date)}</td>
+            <td>${escHtml(r.regime_mode || "NORMAL")}</td>
+            <td>
+              <div><strong>${escHtml(r.headline || "-")}</strong></div>
+              ${extras.length ? `<div class="site-meta" style="margin-top:4px;">${extras.map(escHtml).join("<br>")}</div>` : ""}
+            </td>
+            <td class="num">
+              <div class="${pctClass(r.ai_return_pct)}">AI ${fmtPct(r.ai_return_pct)}</div>
+              <div class="${pctClass(r.bench_return_pct)}">0050 ${fmtPct(r.bench_return_pct)}</div>
+            </td>
+          </tr>
+        `;
+      }).join("");
     }
 
-    function bindTabs() {
-      const searchEl = document.getElementById("txt_radar_search");
+    function renderRulesFromSSOT() {
+      const r = DATA.rules || {};
+      const totalStocks = (DATA.latest_radar || []).length;
+      const items = [
+        `<strong>資金與單位淨值（TWR）規則</strong>：起始本金 ${Number(r.initial_capital || 500000).toLocaleString("en-US")} 元，每月 ${r.deposit_day || 5} 號（遇假日順延次一開盤日）自動入帳 ${Number(r.monthly_deposit || 20000).toLocaleString("en-US")} 元，與 0050 對照組 100% 同步；全面採用基金標準「單位淨值法（TWR）」計算報酬率與回撤，徹底消除定投稀釋誤差，並同步列示帳面賺賠金額。`,
+        `<strong>零作弊開盤成交與零股微結構</strong>：週一至週五 16:35 盤後依 TWSE／TPEx 官方與 Yahoo 雙源日線結算（候選池共 ${totalStocks} 檔），開出「明日開盤模擬委託單」。手續費 ${r.fee_rate_pct || 0.1425}%（低消 ${r.min_fee_twd || 20} 元）、賣出證交稅個股 ${r.tax_rate_stock_pct || 0.3}%／ETF ${r.tax_rate_etf_pct || 0.1}%；凡低於 1,000 股之零股委託一律加計 ${r.odd_lot_slippage_pct || 0.2}% 保守滑價（買 +${r.odd_lot_slippage_pct || 0.2}%／賣 -${r.odd_lot_slippage_pct || 0.2}%），且非當沖帳戶（隔日起啟動盤中停損）、遇一字跌停鎖死順延至次一未鎖死開盤日出場。`,
+        `<strong>除權息與股票分割總報酬還原</strong>：除息日即時將現金股利入帳並等額下調停損線防誤殺（0050 股息次日自動再投入還原總報酬；實務配息多於除息後約 1 個月入帳，此為總報酬近似口徑），遇拆股或除權等比例還原股數與成本。`,
+        `<strong>排雷底線（個股 6 條／ETF 3 條全過才准買）</strong>：① 站上 60MA 季線不接落刀、② 季線正乖離 ≤ +15% 防追高、③ 20 日均成交額 ≥ 3,000 萬；個股另檢 ④ 本業營業利益為正、⑤ 營業現金流未連 3 季為負、⑥ 月營收未連 3 月年減且單月未暴跌 ≤ -30%；並須站上 20MA 月線。`,
+        `<strong>新聞實體消歧與降權避雷</strong>：透過 Google News 繁體中文 RSS 過濾匿名論壇、日期撞號與大盤背景詞誤殺；近 48 小時核彈級重大利空一票否決，新聞源異常時啟動分級 Fail-Closed（暫緩新倉、既有停損照常）；新聞排序權重上限壓低至 ±3 分並搭配三大法人 5 日賣超扣分。`,
+        `<strong>保命進化包 v2.0（雙軌滯後解鎖）</strong>：① 隔日開盤跳空漲逾 +${r.max_gap_up_open_pct || 3.5}% 或重挫低於 ${r.max_gap_down_open_pct || -3.5}% 一律放棄買進（不追高也不接爆雷刀）；② 同產業最多持 ${r.sector_cap || 1} 檔；③ 大盤 0050 跌破季線時降為單檔 ${r.defensive_single_alloc_pct || 10}%／最多 ${r.defensive_max_positions || 3} 檔；④ 連賠 ${r.loss_streak_breaker || 3} 筆（冷靜 ${r.loss_streak_cooldown_days || 10} 交易日或贏 1 筆解鎖）或淨值回撤達 ${r.drawdown_breaker_pct || -8}% 啟動熔斷（單筆風險 ${r.breaker_single_risk_pct || 1}%），待回撤收斂過 ${r.drawdown_recovery_pct || -4}% 或滿 ${r.drawdown_cooldown_days || 20} 日且 0050 站回月線後，先升回中階緩衝（${r.recovery_single_alloc_pct || 15}%／${r.recovery_max_positions || 4} 檔／風險 ${r.recovery_single_risk_pct || 1.5}%）。`,
+        `<strong>部位紀律與統計健檢門檻</strong>：正常模式最多 ${r.max_positions || 5} 檔、單檔上限 ${r.max_single_alloc_pct || 20}%、單筆風險 ≤ ${r.max_single_risk_pct || 2}%；帳面獲利達 +8% 以上自動啟動移動停利（只上不下）；完結交易滿 ${r.diagnosis_min_trades || 20} 筆始作正式敗因統計診斷（${r.diagnosis_early_trades || 10}～${(r.diagnosis_min_trades || 20) - 1} 筆僅供早期參考）。`,
+      ];
+      document.getElementById("grd_rules_list").innerHTML = items.map(html => `<li>${html}</li>`).join("");
+    }
+
+    function bindEvents() {
       document.querySelectorAll(".tab-link").forEach(a => {
         const activate = () => {
           const target = a.dataset.tab;
@@ -893,35 +1220,70 @@
           ["overview", "radar", "ledger", "rules"].forEach(id => {
             document.getElementById(`tab_${id}`).hidden = id !== target;
           });
-          searchEl.hidden = target !== "radar";
           if (target === "overview") drawEquityChart();
         };
         a.addEventListener("click", e => { e.preventDefault(); activate(); });
         a.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(); } });
       });
 
+      const searchEl = document.getElementById("txt_radar_search");
       searchEl.addEventListener("input", e => renderRadar(e.target.value));
-      document.getElementById("grd_radar_tbody").addEventListener("click", e => {
-        const btn = e.target.closest("[data-toggle-news]");
+
+      document.getElementById("grd_radar_filters").addEventListener("click", e => {
+        const btn = e.target.closest("[data-filter]");
         if (!btn) return;
-        const box = document.getElementById(`rnews_${btn.dataset.toggleNews}`);
-        if (!box) return;
-        const willOpen = box.hidden;
-        box.hidden = !willOpen;
-        btn.textContent = willOpen ? "收合新聞" : `看 ${box.children.length} 則新聞`;
+        RADAR_FILTER = btn.dataset.filter;
+        document.querySelectorAll("#grd_radar_filters .filter-btn").forEach(b => {
+          b.setAttribute("aria-pressed", String(b.dataset.filter === RADAR_FILTER));
+        });
+        renderRadar(searchEl.value);
       });
+
+      document.getElementById("grd_radar_tbody").addEventListener("click", e => {
+        const flagBtn = e.target.closest("[data-toggle-flags]");
+        if (flagBtn) {
+          const box = document.getElementById(`rflags_${flagBtn.dataset.toggleFlags}`);
+          if (box) box.hidden = !box.hidden;
+          return;
+        }
+        const newsBtn = e.target.closest("[data-toggle-news]");
+        if (newsBtn) {
+          const box = document.getElementById(`rnews_${newsBtn.dataset.toggleNews}`);
+          if (box) box.hidden = !box.hidden;
+        }
+      });
+
       window.addEventListener("resize", () => {
-        if (!document.getElementById("tab_overview").hidden) drawEquityChart();
+        if (DATA && !document.getElementById("tab_overview").hidden) drawEquityChart();
       });
     }
 
-    renderScoreboard();
-    renderPendingOrders();
-    renderPositions();
-    renderRadar();
-    renderLedgerTables();
-    bindTabs();
-    drawEquityChart();
+    async function boot() {
+      bindEvents();
+      try {
+        if (window.__STANDALONE_DATA__) {
+          DATA = window.__STANDALONE_DATA__;
+        } else {
+          const resp = await fetch("./dashboard_data.json", { cache: "no-store" });
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          DATA = await resp.json();
+        }
+        renderHealthBanner();
+        renderScoreboard();
+        renderPendingOrders();
+        renderPositions();
+        renderRadar();
+        renderLedgerTables();
+        renderRulesFromSSOT();
+        drawEquityChart();
+      } catch (err) {
+        document.getElementById("lbl_header_meta").textContent = "資料載入失敗";
+        document.getElementById("lbl_daily_headline").textContent =
+          "無法讀取 dashboard_data.json（若您是在本機雙擊開啟 HTML，請改用 GitHub Pages 網址、本機 HTTP 伺服器，或執行 python run_daily.py --render-only --standalone 開啟 docs/standalone.html）。";
+      }
+    }
+
+    boot();
   </script>
 </body>
 </html>
