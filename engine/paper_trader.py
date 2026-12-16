@@ -26,8 +26,14 @@ TAX_RATE_STOCK = 0.003
 TAX_RATE_ETF = 0.001
 
 MAX_POSITIONS = 5
+DEFENSIVE_MAX_POSITIONS = 3
 MAX_SINGLE_ALLOC_PCT = 0.20
+DEFENSIVE_SINGLE_ALLOC_PCT = 0.10
 MAX_SINGLE_RISK_PCT = 0.02
+CIRCUIT_BREAKER_RISK_PCT = 0.01
+MAX_GAP_UP_OPEN_PCT = 3.5
+DRAWDOWN_BREAKER_PCT = -8.0
+LOSS_STREAK_BREAKER = 3
 COOLDOWN_DAYS = 7
 
 
@@ -63,8 +69,12 @@ def create_initial_ledger(start_date: str) -> dict[str, Any]:
             "monthly_deposit": int(MONTHLY_DEPOSIT),
             "deposit_day": DEPOSIT_DAY,
             "max_positions": MAX_POSITIONS,
+            "defensive_max_positions": DEFENSIVE_MAX_POSITIONS,
             "max_single_alloc_pct": int(MAX_SINGLE_ALLOC_PCT * 100),
+            "defensive_single_alloc_pct": int(DEFENSIVE_SINGLE_ALLOC_PCT * 100),
             "max_single_risk_pct": int(MAX_SINGLE_RISK_PCT * 100),
+            "max_gap_up_open_pct": MAX_GAP_UP_OPEN_PCT,
+            "sector_cap": 1,
             "fee_rate_pct": 0.1425,
             "tax_rate_pct": 0.3,
         },
@@ -173,17 +183,109 @@ def _execute_benchmark_orders(ledger: dict[str, Any], bench: dict[str, Any], tra
     return events
 
 
+def evaluate_risk_regime(ledger: dict[str, Any], bench: dict[str, Any]) -> dict[str, Any]:
+    """
+    保命進化包 v1.1：評估目前風控檔位與歷史敗因健檢統計。
+      - 大盤 0050 位於季線下方 -> 自動減速（單檔上限 10%、最多 3 檔）
+      - 連賠 >= 3 筆或歷史回撤 <= -8% -> 自動熔斷保護（單筆風險減半至 1%、單檔上限 10%）
+    """
+    ai = ledger["ai_account"]
+    sells = [t for t in (ai.get("trade_history") or []) if t.get("action") == "SELL" and t.get("pnl") is not None]
+    wins = [t for t in sells if float(t["pnl"]) > 0]
+    losses = [t for t in sells if float(t["pnl"]) <= 0]
+
+    consec_losses = 0
+    for t in reversed(sells):
+        if float(t["pnl"]) <= 0:
+            consec_losses += 1
+        else:
+            break
+
+    # Max drawdown & current drawdown based on return curve (immune to monthly +20k deposit jumps)
+    curve = ledger.get("equity_curve") or []
+    peak_factor = 1.0
+    max_dd_pct = 0.0
+    cur_dd_pct = 0.0
+    for p in curve:
+        f = 1.0 + float(p.get("ai_return_pct") or 0.0) / 100.0
+        if f > peak_factor:
+            peak_factor = f
+        dd = (f - peak_factor) / peak_factor * 100.0 if peak_factor > 0 else 0.0
+        if dd < max_dd_pct:
+            max_dd_pct = dd
+        cur_dd_pct = dd
+
+    bench_bias60 = bench.get("bias60_pct")
+    market_bear = bool(bench_bias60 is not None and float(bench_bias60) < 0)
+    breaker_on = (consec_losses >= LOSS_STREAK_BREAKER) or (cur_dd_pct <= DRAWDOWN_BREAKER_PCT)
+
+    if breaker_on:
+        mode = "CIRCUIT_BREAKER"
+        label = f"連賠／回撤熔斷保護（連賠 {consec_losses} 筆・回撤 {cur_dd_pct:.1f}%）：單筆風險減半 1%、單檔限 10%"
+        max_pos = DEFENSIVE_MAX_POSITIONS
+        alloc_pct = DEFENSIVE_SINGLE_ALLOC_PCT
+        risk_pct = CIRCUIT_BREAKER_RISK_PCT
+    elif market_bear:
+        mode = "BEAR_DEFENSIVE"
+        label = f"大盤 0050 在季線下（{float(bench_bias60):+.1f}%）：自動減速保護，單檔上限降為 10%、最多 3 檔"
+        max_pos = DEFENSIVE_MAX_POSITIONS
+        alloc_pct = DEFENSIVE_SINGLE_ALLOC_PCT
+        risk_pct = MAX_SINGLE_RISK_PCT
+    else:
+        mode = "NORMAL"
+        label = "正常順勢模式：單檔上限 20%、單筆風險 ≤ 2%、最多 5 檔（同產業限 1 檔）"
+        max_pos = MAX_POSITIONS
+        alloc_pct = MAX_SINGLE_ALLOC_PCT
+        risk_pct = MAX_SINGLE_RISK_PCT
+
+    closed_cnt = len(sells)
+    win_rate = round(len(wins) / closed_cnt * 100.0, 1) if closed_cnt > 0 else None
+    avg_win = round(sum(float(t["pnl"]) for t in wins) / len(wins)) if wins else 0
+    avg_loss = round(abs(sum(float(t["pnl"]) for t in losses) / len(losses))) if losses else 0
+    payoff_ratio = round(avg_win / avg_loss, 2) if (avg_win > 0 and avg_loss > 0) else None
+
+    if closed_cnt < 10:
+        diagnosis = f"樣本累積中（已完結 {closed_cnt}/10 筆），滿 10 筆前堅守原規則不提前亂調參數。"
+    elif payoff_ratio is not None and payoff_ratio < 1.2:
+        diagnosis = "警訊：平均賺賠比偏低（< 1.2），疑似出場過早賺小賠大，建議改為分批鎖利。"
+    elif win_rate is not None and win_rate < 35.0:
+        diagnosis = "警訊：勝率低於 35%，建議檢視是否停損過窄常遭洗盤或利多假訊號偏多。"
+    else:
+        diagnosis = "目前勝率與賺賠比結構健康，持續維持原紀律運作。"
+
+    return {
+        "mode": mode,
+        "label": label,
+        "market_bear": market_bear,
+        "breaker_on": breaker_on,
+        "max_positions": max_pos,
+        "single_alloc_pct": alloc_pct,
+        "single_risk_pct": risk_pct,
+        "consecutive_losses": consec_losses,
+        "current_drawdown_pct": round(cur_dd_pct, 2),
+        "max_drawdown_pct": round(max_dd_pct, 2),
+        "closed_trades": closed_cnt,
+        "win_rate_pct": win_rate,
+        "avg_win_twd": avg_win,
+        "avg_loss_twd": avg_loss,
+        "payoff_ratio": payoff_ratio,
+        "diagnosis": diagnosis,
+    }
+
+
 def _execute_ai_pending_and_stops(
     ledger: dict[str, Any],
     stock_map: dict[str, dict[str, Any]],
     trade_date: str,
-) -> list[dict[str, Any]]:
+    max_positions: int = MAX_POSITIONS,
+) -> tuple[list[dict[str, Any]], list[str]]:
     """
     Phase A：以今日真實開盤價執行昨日預掛單（先賣後買），並以今日真實最低價檢查持股是否盤中觸及停損。
     防作弊原則：停損若遇跳空低開，誠實以 min(開盤價, 停損價) 成交。
     """
     ai = ledger["ai_account"]
     executed: list[dict[str, Any]] = []
+    skipped_notes: list[str] = []
     pending = list(ai.get("pending_orders") or [])
     ai["pending_orders"] = []
 
@@ -286,16 +388,24 @@ def _execute_ai_pending_and_stops(
             remaining.append(pos)
     ai["positions"] = remaining
 
-    # 3. Execute pending BUY orders at today's real open
+    # 3. Execute pending BUY orders at today's real open (with Anti-Gap-Up > +3.5% guard)
     held_codes = {p["code"] for p in ai["positions"]}
     for order in buy_orders:
         code = order["code"]
-        if code in held_codes or len(ai["positions"]) >= MAX_POSITIONS:
+        if code in held_codes or len(ai["positions"]) >= max_positions:
             continue
         st = stock_map.get(code)
         if not st or not (st.get("raw_open") or st.get("raw_close")):
             continue
         exec_p = float(st.get("raw_open") or st["raw_close"])
+        ref_p = float(order.get("est_price") or exec_p)
+        if ref_p > 0:
+            gap_up_pct = (exec_p - ref_p) / ref_p * 100.0
+            if gap_up_pct > MAX_GAP_UP_OPEN_PCT:
+                skipped_notes.append(
+                    f"放棄追高取消買進 {code} {st['name']}：今早開盤 {exec_p} 元跳空暴漲 +{gap_up_pct:.1f}%（超過 +{MAX_GAP_UP_OPEN_PCT}% 誘多防線）"
+                )
+                continue
         # Re-check shares against real open & available cash
         target_budget = min(float(order["budget_twd"]), ai["cash"])
         if target_budget < exec_p + MIN_FEE:
@@ -352,7 +462,7 @@ def _execute_ai_pending_and_stops(
         ai["trade_history"].append(rec)
         executed.append(rec)
 
-    return executed
+    return executed, skipped_notes
 
 
 def _compute_ai_equity(ai: dict[str, Any], stock_map: dict[str, dict[str, Any]]) -> tuple[float, list[dict[str, Any]]]:
@@ -394,6 +504,7 @@ def _plan_next_day_orders(
     stock_map: dict[str, dict[str, Any]],
     ai_equity: float,
     trade_date: str,
+    regime: dict[str, Any],
 ) -> list[dict[str, Any]]:
     """
     Phase B：盤後依據 6 條紅旗＋Google News 利多／利空避雷，產生「明日開盤待執行指令」。
@@ -434,9 +545,17 @@ def _plan_next_day_orders(
                 "news_items": (st.get("news") or {}).get("items", [])[:3],
             })
 
-    # 2. Scan for BUY candidates among PASS + above MA20 + no negative news veto
+    # 2. Scan for BUY candidates among PASS + above MA20 + no negative news veto + Sector Cap (max 1 per sector)
     held_codes = {p["code"] for p in ai["positions"]} - selling_codes
-    slots_left = MAX_POSITIONS - len(held_codes)
+    used_sectors = {
+        str(p.get("sector") or "")
+        for p in ai["positions"]
+        if p["code"] not in selling_codes and p.get("sector")
+    }
+    max_pos = int(regime["max_positions"])
+    alloc_pct = float(regime["single_alloc_pct"])
+    risk_pct_cap = float(regime["single_risk_pct"])
+    slots_left = max(0, max_pos - len(held_codes))
     avail_cash = float(ai["cash"])
 
     candidates: list[tuple[float, dict[str, Any]]] = []
@@ -468,20 +587,23 @@ def _plan_next_day_orders(
 
     candidates.sort(key=lambda x: (-x[0], x[1]["code"]))
 
-    # Conservative pacing: buy at most 2 new positions per day so cash deploys cleanly across opportunities
+    # Conservative pacing: buy at most 2 new positions per day + enforce Sector Cap (max 1 per sector)
     max_new_today = min(slots_left, 2)
     picked = 0
     for _, st in candidates:
         if picked >= max_new_today or avail_cash < 30_000:
             break
+        sec = str(st.get("sector") or "")
+        if sec and sec in used_sectors:
+            continue
         close_p = float(st["raw_close"])
         atr = float(st.get("atr14_raw") or (close_p * 0.03))
         stop_dist = max(1.5 * atr, close_p * 0.06)
         stop_p = round(max(0.5, close_p - stop_dist), 2)
 
-        # Dual cap: max 20% total equity AND max 2% stop-loss risk
-        alloc_cap = ai_equity * MAX_SINGLE_ALLOC_PCT
-        risk_cap_shares = int((ai_equity * MAX_SINGLE_RISK_PCT) // max(0.01, close_p - stop_p))
+        # Dual cap: regime single_alloc_pct (20% or 10% defensive) AND regime single_risk_pct (2% or 1% breaker)
+        alloc_cap = ai_equity * alloc_pct
+        risk_cap_shares = int((ai_equity * risk_pct_cap) // max(0.01, close_p - stop_p))
         risk_cap_twd = risk_cap_shares * close_p
         budget = min(alloc_cap, risk_cap_twd, avail_cash)
         if budget < 20_000 or budget < close_p + MIN_FEE:
@@ -521,6 +643,8 @@ def _plan_next_day_orders(
             "news_items": (news.get("items") or [])[:3],
         })
         avail_cash = round(avail_cash - budget, 2)
+        if sec:
+            used_sectors.add(sec)
         picked += 1
 
     ai["pending_orders"] = planned
@@ -553,11 +677,16 @@ def step_trading_day(
     # 1. Monthly +20,000 deposit check (5th of each month)
     new_deposits = _apply_monthly_deposits(ledger, trade_date)
 
-    # 2. Execute benchmark & AI orders at today's real open + intraday stop checks
-    # 防偷跑公平契約：首次開張日（last_trade_date 為空）雙方皆僅於盤後掛單，次一交易日開盤同時進場，Day 1 同從 0.00% 起跑！
+    # 2. Evaluate risk regime (bear filter & loss-streak circuit breaker) & execute pending orders
+    regime_pre = evaluate_risk_regime(ledger, bench)
     is_opening_day = not bool(ledger.get("last_trade_date"))
     bench_events = [] if is_opening_day else _execute_benchmark_orders(ledger, bench, trade_date)
-    executed_trades = [] if is_opening_day else _execute_ai_pending_and_stops(ledger, stock_map, trade_date)
+    if is_opening_day:
+        executed_trades, skipped_orders = [], []
+    else:
+        executed_trades, skipped_orders = _execute_ai_pending_and_stops(
+            ledger, stock_map, trade_date, max_positions=regime_pre["max_positions"]
+        )
 
     # 3. Compute end-of-day mark-to-market equity
     ai = ledger["ai_account"]
@@ -571,25 +700,7 @@ def step_trading_day(
     bench_invested = float(b["total_invested"])
     bench_return_pct = round((bench_equity - bench_invested) / bench_invested * 100.0, 2) if bench_invested > 0 else 0.0
 
-    # 4. Plan next trading day orders
-    planned_orders = _plan_next_day_orders(ledger, stocks, stock_map, ai_equity, trade_date)
-
-    # Build plain-language headline summary
-    pass_cnt = sum(1 for s in stocks if s.get("overall_status") == "PASS")
-    news_veto_cnt = sum(1 for s in stocks if s.get("overall_status") == "PASS" and (s.get("news") or {}).get("hard_veto"))
-    buys = [o for o in planned_orders if o["action"] == "BUY"]
-    sells = [o for o in planned_orders if o["action"] == "SELL"]
-    if buys or sells:
-        parts = []
-        if buys:
-            parts.append("明日開盤預計買進 " + "、".join(f"{o['code']} {o['name']}（約 {o['est_amount']/10000:.1f} 萬）" for o in buys))
-        if sells:
-            parts.append("預計賣出 " + "、".join(f"{o['code']} {o['name']}" for o in sells))
-        headline = "；".join(parts) + "。"
-    else:
-        headline = f"今日 {len(stocks)} 檔中僅 {pass_cnt} 檔排雷通過（新聞避雷擋下 {news_veto_cnt} 檔），目前保留現金 {ai['cash']/10000:.1f} 萬元觀望，不勉強亂買。"
-
-    # Record curve & daily report (upsert by date if force rerun)
+    # Record curve first so risk regime sees today's drawdown
     curve_point = {
         "date": trade_date,
         "total_invested": round(ai_invested),
@@ -604,11 +715,33 @@ def step_trading_day(
     ledger["equity_curve"] = [p for p in ledger["equity_curve"] if p["date"] != trade_date]
     ledger["equity_curve"].append(curve_point)
 
+    # 4. Re-evaluate risk regime with today's trades & drawdown, then plan next-day orders
+    regime = evaluate_risk_regime(ledger, bench)
+    planned_orders = _plan_next_day_orders(ledger, stocks, stock_map, ai_equity, trade_date, regime)
+
+    # Build plain-language headline summary
+    pass_cnt = sum(1 for s in stocks if s.get("overall_status") == "PASS")
+    news_veto_cnt = sum(1 for s in stocks if s.get("overall_status") == "PASS" and (s.get("news") or {}).get("hard_veto"))
+    buys = [o for o in planned_orders if o["action"] == "BUY"]
+    sells = [o for o in planned_orders if o["action"] == "SELL"]
+    prefix = "【熔斷保護中】" if regime["breaker_on"] else ("【大盤季線下減速】" if regime["market_bear"] else "")
+    if buys or sells:
+        parts = []
+        if buys:
+            parts.append("明日開盤預計買進 " + "、".join(f"{o['code']} {o['name']}（約 {o['est_amount']/10000:.1f} 萬）" for o in buys))
+        if sells:
+            parts.append("預計賣出 " + "、".join(f"{o['code']} {o['name']}" for o in sells))
+        headline = prefix + "；".join(parts) + "。"
+    else:
+        headline = prefix + f"今日 {len(stocks)} 檔中僅 {pass_cnt} 檔排雷通過（新聞避雷擋下 {news_veto_cnt} 檔），目前保留現金 {ai['cash']/10000:.1f} 萬元觀望，不勉強亂買。"
+
     daily_rec = {
         "date": trade_date,
         "headline": headline,
+        "regime_mode": regime["mode"],
         "deposits": new_deposits,
         "executed_trades": executed_trades,
+        "skipped_orders": skipped_orders,
         "bench_events": bench_events,
         "planned_orders": planned_orders,
         "ai_equity": round(ai_equity),
@@ -621,15 +754,17 @@ def step_trading_day(
     ledger["daily_reports"].insert(0, daily_rec)
     ledger["daily_reports"] = ledger["daily_reports"][:180]
 
-    # Store concise radar snapshot for dashboard rendering
+    # Store concise radar snapshot & health metrics for dashboard rendering
     order_rank = {"PASS": 0, "RED_FLAG": 1, "UNKNOWN": 2, "EXEMPT": 3}
     radar = sorted(stocks, key=lambda s: (order_rank.get(s["overall_status"], 9), -(s.get("news") or {}).get("score", 0), s["code"]))
     ledger["latest_radar"] = radar
     ledger["latest_positions_view"] = enriched_positions
+    ledger["risk_regime"] = regime
     ledger["latest_benchmark"] = {
         "code": "0050",
         "name": "元大台灣50",
         "close": bench_price,
+        "bias60_pct": bench.get("bias60_pct"),
         "change_pct": bench.get("change_pct"),
         "shares": b["shares"],
         "cash": round(b["cash"]),

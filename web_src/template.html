@@ -465,6 +465,10 @@
         <h2 class="section-title">今日 AI 盤後結論與「明日開盤模擬指令」</h2>
         <span class="site-meta num" id="lbl_order_date">-</span>
       </div>
+      <div class="site-meta" id="lbl_regime_status" style="margin-bottom:10px;display:flex;align-items:center;gap:6px;">
+        <span class="dot dot-ok" id="lbl_regime_dot"></span>
+        <span id="lbl_regime_text">檢查風控檔位中...</span>
+      </div>
       <div class="headline-lead" id="lbl_daily_headline">-</div>
       <div class="order-list" id="grd_pending_orders"></div>
     </section>
@@ -527,9 +531,31 @@
         </div>
       </div>
 
-      <!-- Tab 3: Append-Only Trade & Deposit Ledger -->
+      <!-- Tab 3: Append-Only Trade & Deposit Ledger + Self-Diagnosis -->
       <div id="tab_ledger" hidden>
-        <h3 class="section-title" style="margin:0 0 10px;font-size:15px;">模擬買賣成交紀錄（含真實手續費 0.1425% 與證交稅 0.3%）</h3>
+        <div class="score-grid" style="margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--border-subtle);">
+          <div class="score-cell">
+            <div class="score-label">完結交易勝率</div>
+            <div class="score-val num" id="lbl_diag_winrate">-</div>
+            <div class="score-sub num" id="lbl_diag_closed">累積 0 筆完結</div>
+          </div>
+          <div class="score-cell">
+            <div class="score-label">平均賺賠比</div>
+            <div class="score-val num" id="lbl_diag_payoff">-</div>
+            <div class="score-sub num" id="lbl_diag_avg">-</div>
+          </div>
+          <div class="score-cell">
+            <div class="score-label">歷史最大回撤 (MDD)</div>
+            <div class="score-val num st-danger" id="lbl_diag_mdd">0.00%</div>
+            <div class="score-sub">回撤逾 -8% 自動降倉熔斷</div>
+          </div>
+          <div class="score-cell">
+            <div class="score-label">敗因自動診斷結論</div>
+            <div class="score-sub" id="lbl_diag_note" style="margin-top:4px;color:var(--text-primary);font-weight:600;">-</div>
+          </div>
+        </div>
+
+        <h3 class="section-title" style="margin:0 0 10px;font-size:15px;">模擬買賣成交紀錄（含真實手續費 0.1425% 與證交稅 0.3%／ETF 0.1%）</h3>
         <div class="table-wrap">
           <table class="clean-table">
             <thead>
@@ -569,7 +595,8 @@
           <li><strong>零作弊成交制</strong>：AI 每天週一至週五 16:35 盤後檢視市場，開出「明日開盤模擬委託單」，下一個交易日一律依真實開盤價成交，並真實扣除券商手續費 0.1425%（低消 20 元）與賣出證交稅 0.3%（ETF 0.1%）。</li>
           <li><strong>6 條波段排雷底線（必須全過才准買）</strong>：① 站上 60MA 季線不接落刀、② 季線正乖離 ≤ +15% 防追高、③ 20 日均成交額 ≥ 3,000 萬、④ 本業營業利益為正、⑤ 營業現金流未連 3 季為負、⑥ 月營收未連 3 月 YoY 衰退；並需站上 20MA 月線。</li>
           <li><strong>新聞利多加分與重大利空避雷</strong>：自動抓取 Google News 近 7 天台灣中文財經新聞；凡出現明顯負面利空（下修財測、虧損、砍單、違約、重挫等）直接一票否決不買；利多新聞則用於幫排雷通過股加分排序，但絕不因利多而放寬追高紅旗。</li>
-          <li><strong>部位上限與只上不下的停損紀律</strong>：最多同時持有 5 檔、單檔最多投入總資產 20%、單筆停損虧損控制在 2% 以內；盤中若觸及停損線，遇跳空低開誠實照較差開盤價認賠出場；帳面獲利達 +8% 以上自動啟動移動停利（只准上移鎖利，絕不下移凹單）。</li>
+          <li><strong>保命進化包 v1.1（自動止血防連賠）</strong>：① 大盤 0050 跌破季線時自動減速（單檔上限降為 10%、最多 3 檔）；② 連賠 3 筆或回撤超過 -8% 自動啟動熔斷保護（單筆風險減半至 1%）；③ 隔日開盤跳空大漲超過 +3.5% 自動放棄買進（防利多誘多出貨）；④ 相同產業族群最多同時持 1 檔強制分散。</li>
+          <li><strong>部位上限與只上不下的停損紀律</strong>：正常模式最多持有 5 檔、單檔上限 20%、單筆風險 ≤ 2%；盤中觸及停損遇跳空低開誠實照開盤價認賠；帳面獲利達 +8% 以上自動啟動移動停利（只准上移鎖利，絕不下移凹單）。</li>
         </ul>
       </div>
     </section>
@@ -647,8 +674,15 @@
       const a = Number(latest.alpha_pct || 0);
       alphaEl.textContent = `${a >= 0 ? "+" : ""}${a.toFixed(2)}%`;
       alphaEl.className = `score-val num ${a > 0 ? "st-ok" : (a < 0 ? "st-danger" : "muted")}`;
+      const reg = LEDGER.risk_regime || { mode: "NORMAL", label: "正常順勢模式", max_positions: 5 };
+      const rDot = document.getElementById("lbl_regime_dot");
+      const rTxt = document.getElementById("lbl_regime_text");
+      if (rDot && rTxt) {
+        rDot.className = reg.mode === "CIRCUIT_BREAKER" ? "dot dot-danger" : (reg.mode === "BEAR_DEFENSIVE" ? "dot dot-warn" : "dot dot-ok");
+        rTxt.textContent = reg.label || "正常順勢模式";
+      }
       document.getElementById("lbl_cash_sub").textContent =
-        `AI 可用現金 ${Math.round(latest.cash / 10000 * 10) / 10} 萬｜持股 ${latest.positions_count} / 5 檔`;
+        `AI 可用現金 ${Math.round(latest.cash / 10000 * 10) / 10} 萬｜持股 ${latest.positions_count} / ${reg.max_positions || 5} 檔`;
     }
 
     function renderPendingOrders() {
@@ -814,6 +848,14 @@
     }
 
     function renderLedgerTables() {
+      const reg = LEDGER.risk_regime || {};
+      document.getElementById("lbl_diag_winrate").textContent = reg.win_rate_pct != null ? `${reg.win_rate_pct}%` : "累積中";
+      document.getElementById("lbl_diag_closed").textContent = `已完結 ${reg.closed_trades || 0} 筆｜連賠 ${reg.consecutive_losses || 0} 筆`;
+      document.getElementById("lbl_diag_payoff").textContent = reg.payoff_ratio != null ? `${reg.payoff_ratio} 倍` : "累積中";
+      document.getElementById("lbl_diag_avg").textContent = `均賺 ${Number(reg.avg_win_twd || 0).toLocaleString("en-US")}／均賠 ${Number(reg.avg_loss_twd || 0).toLocaleString("en-US")}`;
+      document.getElementById("lbl_diag_mdd").textContent = `${Number(reg.max_drawdown_pct || 0).toFixed(2)}%`;
+      document.getElementById("lbl_diag_note").textContent = reg.diagnosis || "樣本累積中，堅守原規則不提前亂改參數。";
+
       const trades = ((LEDGER.ai_account && LEDGER.ai_account.trade_history) || []).slice().reverse();
       const tBody = document.getElementById("grd_trades_tbody");
       if (trades.length === 0) {

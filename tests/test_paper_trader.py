@@ -149,5 +149,54 @@ class TestPaperTrader(unittest.TestCase):
         self.assertGreater(last_trade["fee"], 0)
 
 
+        # Test v1.1 Protective Evolution Pack:
+        # 1) Bear filter (0050 bias60 < 0 -> single alloc cap 10% = 50,000, max 3 positions)
+        # 2) Sector cap (two stocks in same sector -> only pick 1!)
+        # 3) Anti-gap-up open > +3.5% -> cancels buy order!
+        # 4) Loss-streak >= 3 -> triggers CIRCUIT_BREAKER (1% risk)
+    def test_v11_bear_filter_sector_cap_gap_up_guard_and_circuit_breaker(self):
+        from engine.paper_trader import evaluate_risk_regime
+
+        ledger = create_initial_ledger("2026-12-16")
+        s1 = _make_stock("2330", "台積電", open_p=100.0, high_p=101.0, low_p=99.0, close_p=100.0, news_score=3)
+        s2 = _make_stock("2454", "聯發科", open_p=100.0, high_p=101.0, low_p=99.0, close_p=100.0, news_score=2)
+        s1["sector"] = "半導體業"
+        s2["sector"] = "半導體業"
+        scan1 = {
+            "trade_date": "2026-12-16",
+            "scanned_at": "2026-12-16 16:35",
+            "benchmark": {"raw_open": 85.0, "raw_close": 85.0, "bias60_pct": -12.0, "change_pct": -1.0},
+            "stocks": [s1, s2],
+        }
+        step_trading_day(ledger, scan1)
+        # Bear defensive mode active AND sector cap blocks 2nd semiconductor stock!
+        self.assertEqual(ledger["risk_regime"]["mode"], "BEAR_DEFENSIVE")
+        self.assertEqual(len(ledger["ai_account"]["pending_orders"]), 1)
+        self.assertLessEqual(ledger["ai_account"]["pending_orders"][0]["budget_twd"], 50_000.0)
+
+        # Day 2: 2330 opens +5% gap up (105.0 vs ref 100.0) -> anti-gap-up guard MUST cancel buy!
+        s1_gap = _make_stock("2330", "台積電", open_p=105.0, high_p=106.0, low_p=102.0, close_p=103.0)
+        s1_gap["sector"] = "半導體業"
+        scan2 = {
+            "trade_date": "2026-12-17",
+            "scanned_at": "2026-12-17 16:35",
+            "benchmark": {"raw_open": 85.0, "raw_close": 85.0, "bias60_pct": -12.0, "change_pct": 0.0},
+            "stocks": [s1_gap],
+        }
+        step_trading_day(ledger, scan2)
+        self.assertEqual(len(ledger["ai_account"]["positions"]), 0)
+        self.assertEqual(len(ledger["daily_reports"][0]["skipped_orders"]), 1)
+
+        # Simulate 3 consecutive losses -> MUST trigger CIRCUIT_BREAKER
+        ledger["ai_account"]["trade_history"] = [
+            {"action": "SELL", "pnl": -5000.0},
+            {"action": "SELL", "pnl": -4000.0},
+            {"action": "SELL", "pnl": -3000.0},
+        ]
+        reg = evaluate_risk_regime(ledger, {"bias60_pct": 5.0})
+        self.assertEqual(reg["mode"], "CIRCUIT_BREAKER")
+        self.assertEqual(reg["single_risk_pct"], 0.01)
+
+
 if __name__ == "__main__":
     unittest.main()
