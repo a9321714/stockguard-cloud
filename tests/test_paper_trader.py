@@ -462,6 +462,18 @@ class TestStockGuardCloudV2(unittest.TestCase):
         self.assertNotIn("早期趨勢參考", reg20["diagnosis"])
         self.assertIn("警訊", reg20["diagnosis"])
 
+    # --- Hotfix Regression: 3 staggered backup crons & raw.githubusercontent live sync ---
+    def test_ci_schedule_redundancy_and_pages_live_sync(self):
+        yml = (ROOT / ".github" / "workflows" / "daily_paper_trade.yml").read_text(encoding="utf-8")
+        crons = [line.strip() for line in yml.splitlines() if line.strip().startswith("- cron:")]
+        self.assertGreaterEqual(len(crons), 3, "必須至少設定 3 個錯峰保底排程防 GitHub 免費排程丟包")
+        self.assertIn("concurrency:", yml)
+        self.assertIn("git push origin HEAD:main", yml)
+
+        tpl = (ROOT / "web_src" / "template.html").read_text(encoding="utf-8")
+        self.assertIn("https://raw.githubusercontent.com", tpl)
+        self.assertIn("pickFresherPayload", tpl)
+
 
 if __name__ == "__main__":
     unittest.main()

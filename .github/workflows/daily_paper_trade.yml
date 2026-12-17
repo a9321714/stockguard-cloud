@@ -2,8 +2,17 @@ name: StockGuard 每日盤後 AI 50萬模擬盤
 
 on:
   schedule:
-    # UTC 08:35 = 台灣時間週一至週五 16:35（台股收盤＋官方盤後資料就緒）
-    - cron: "35 8 * * 1-5"
+    # UTC 08:41 = 台灣 16:41（主結算窗，避開 :00/:30/:35 全球排程尖峰）
+    - cron: "41 8 * * 1-5"
+    # UTC 09:17 = 台灣 17:17（第一保底補跑窗；若 16:41 已結算則數秒內冪等略過）
+    - cron: "17 9 * * 1-5"
+    # UTC 11:13 = 台灣 19:13（晚間最後保底窗；防下午 GitHub 丟包或行情源延遲）
+    - cron: "13 11 * * 1-5"
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/daily_paper_trade.yml"
   workflow_dispatch:
     inputs:
       mode:
@@ -36,18 +45,18 @@ jobs:
           python-version: "3.12"
 
       - name: Run TDD guardrail unit tests
-        run: python -X utf8 -m unittest discover -s tests -v
+        run: python -u -X utf8 -m unittest discover -s tests -v
 
       - name: Execute daily Taiwan stock simulation & news scan
         env:
           RUN_MODE: ${{ github.event.inputs.mode || 'normal' }}
         run: |
           if [ "$RUN_MODE" = "render_only" ]; then
-            python -X utf8 run_daily.py --render-only
+            python -u -X utf8 run_daily.py --render-only
           elif [ "$RUN_MODE" = "rerun_last_day" ]; then
-            python -X utf8 run_daily.py --rerun-last-day
+            python -u -X utf8 run_daily.py --rerun-last-day
           else
-            python -X utf8 run_daily.py
+            python -u -X utf8 run_daily.py
           fi
 
       - name: Commit updated ledger & static dashboard
@@ -61,7 +70,7 @@ jobs:
           else
             git commit -m "chore(sim): daily AI paper trade update $(date -u +'%Y-%m-%d')"
             for i in 1 2 3; do
-              if git push; then
+              if git push origin HEAD:main; then
                 exit 0
               fi
               echo "推送衝突，執行 rebase 重試 ($i/3)..."

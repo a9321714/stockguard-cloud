@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com; base-uri 'none'; form-action 'none';">
   <title>StockGuard 50萬 AI 台股模擬實戰看板 v2.0</title>
   <style>
     :root {
@@ -522,7 +522,7 @@
       <h1 class="site-title">StockGuard 50萬 AI 實戰模擬盤</h1>
       <span class="site-meta num" id="lbl_header_meta">資料載入中...</span>
     </div>
-    <span class="site-meta" id="lbl_strategy_meta">穩健順勢＋新聞避雷派 v2.0｜每日 16:35 自動結算</span>
+    <span class="site-meta" id="lbl_strategy_meta">穩健順勢＋新聞避雷派 v2.0｜週一～五 16:41／17:17／19:13 自動結算</span>
   </header>
 
   <main class="wrap">
@@ -1258,15 +1258,43 @@
       });
     }
 
+    function pickFresherPayload(a, b) {
+      if (!a) return b;
+      if (!b) return a;
+      const ka = `${a.last_trade_date || ""}|${a.updated_at || ""}`;
+      const kb = `${b.last_trade_date || ""}|${b.updated_at || ""}`;
+      return kb > ka ? b : a;
+    }
+
+    async function loadDashboardJson() {
+      const hostMatch = (window.location.hostname || "").match(/^([a-z0-9-]+)\.github\.io$/i);
+      const pathSeg = (window.location.pathname || "/").split("/").filter(Boolean)[0] || "";
+      const fetches = [
+        fetch(`./dashboard_data.json?t=${Math.floor(Date.now() / 60000)}`, { cache: "no-store" })
+          .then(r => (r.ok ? r.json() : null))
+          .catch(() => null),
+      ];
+      if (hostMatch && pathSeg) {
+        const rawUrl = `https://raw.githubusercontent.com/${hostMatch[1]}/${pathSeg}/main/docs/dashboard_data.json?t=${Math.floor(Date.now() / 60000)}`;
+        fetches.push(
+          fetch(rawUrl, { cache: "no-store" })
+            .then(r => (r.ok ? r.json() : null))
+            .catch(() => null)
+        );
+      }
+      const results = await Promise.all(fetches);
+      const best = results.reduce((acc, cur) => pickFresherPayload(acc, cur), null);
+      if (!best) throw new Error("無法取得有效戰報 JSON");
+      return best;
+    }
+
     async function boot() {
       bindEvents();
       try {
         if (window.__STANDALONE_DATA__) {
           DATA = window.__STANDALONE_DATA__;
         } else {
-          const resp = await fetch("./dashboard_data.json", { cache: "no-store" });
-          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-          DATA = await resp.json();
+          DATA = await loadDashboardJson();
         }
         renderHealthBanner();
         renderScoreboard();
