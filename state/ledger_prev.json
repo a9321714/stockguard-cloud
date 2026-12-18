@@ -1,10 +1,10 @@
 {
-  "target_trade_date": "2026-12-17",
+  "target_trade_date": "2026-12-18",
   "ledger": {
     "schema_version": "2.0.0",
     "strategy_name": "穩健順勢＋新聞避雷派 v2.0",
     "started_at": "2026-12-15",
-    "last_trade_date": "2026-12-15",
+    "last_trade_date": "2026-12-17",
     "rules": {
       "initial_capital": 500000,
       "monthly_deposit": 20000,
@@ -38,93 +38,159 @@
       "2026-12"
     ],
     "ai_account": {
-      "cash": 500000.0,
+      "cash": 400135.04,
       "total_invested": 500000.0,
-      "nav": 1.0,
+      "nav": 0.994735,
       "units": 500000.0,
       "realized_pnl": 0.0,
       "realized_dividends": 0.0,
-      "positions": [],
-      "pending_orders": [
+      "positions": [
         {
-          "created_date": "2026-12-15",
-          "action": "BUY",
           "code": "3045",
           "name": "台灣大",
           "sector": "電信防禦",
           "asset_class": "TW_GENERAL_STOCK",
-          "est_price": 131.0,
-          "est_shares": 380,
-          "budget_twd": 50000.0,
-          "est_amount": 49879,
-          "stop_price": 123.14,
-          "est_risk_pct": 0.62,
-          "reason": "6 條波段排雷全過（站上季線 +3.2%、站上月線）；新聞偏利多（利多 5 則／利空 0 則）；三大法人近 5 日買超 +4,041 張；最新月營收年增 +19.7%",
-          "news_summary": "新聞偏利多（利多 5 則／利空 0 則）",
-          "news_items": [
-            {
-              "date": "2026-12-11",
-              "title": "電子類股帶頭殺台股11日重挫2065點 台灣大強勢收漲1.19%",
-              "source": "理財周刊",
-              "link": "https://news.google.com/rss/articles/CBMib0FVX3lxTE0yR2hQell0SWJIZ2ZiNG9ZcnVOMXQ4NDZuWWZHQThZendVSGpqcl9IWEgtb3dEQVlnX3ZfWW85dFZTSWxsNml0dWxjUzlJUjVSTmhOcEpTRnM0TkJNdE55MFV1VFhlcVJISGp0TVp1UQ?oc=5",
-              "sentiment": "POSITIVE",
-              "label": "偏利多",
-              "hits": [
-                "強勢收漲"
-              ],
-              "has_nuclear": false,
-              "is_recent_48h": false
-            },
-            {
-              "date": "2026-12-11",
-              "title": "【最新消息】AI基建融資疑慮衝擊台股，中華電、台灣大等3檔電信股抗跌-起漲K線",
-              "source": "CMoney投資網誌",
-              "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxQTktMRWRMU3A1ZHZ2M2U3MUpYWXVVcTMwTXNXNjNlbnUzbVFXR3p1SDZUMWVBN3hROU84c2xMbHM1bHItZERla1hHRWw3eW5HaTVUajdyejRVTHFXQUo3MTVVM0VaWTc3NU00UWtfRlU4TFg2VVpTRDdlbVRqa2xIX0ZwUzg?oc=5",
-              "sentiment": "POSITIVE",
-              "label": "偏利多",
-              "hits": [
-                "抗跌"
-              ],
-              "has_nuclear": false,
-              "is_recent_48h": false
-            },
-            {
-              "date": "2026-12-10",
-              "title": "三大電信11月獲利出爐！台灣大併精誠每股賺0.9元近翻倍 登雙料獲利王",
-              "source": "Yahoo股市",
-              "link": "https://news.google.com/rss/articles/CBMivgNBVV95cUxQcWl2blM3QktVU25SdEFlTndGWm1WZ0RIa1JYY3hqNUZRdENsX3M3VmROZEFzVmNYbnM5YzFKcGU4S0NoNU9peTRheUxON21GWDZVWHBmSGQyOHEzWVp6bVVwRWtHdjhtNFV2Rk9PR2taZU01NlpMdUFPaGdSaGNHc25wRGl3M3ZiX3VuenRjYWp3R2k2UUhmNGZ2WnRUOWV4ZWFCdzVDc3B1VTNqR2RMRXF3RG5kZnQ2cXZBclh4LWlmc0w0OFZzYVd6ekdGdjc5TFhXTUN0WlRHYndGYWduLWI4WnMyVlV2UnF3eF9nNlNRdE5iMG1ObVZuUTFXVi1ScTNYQXU2aVkzakJuOEZYMjBoMkFyYnR1Y3h4M29iNUhqWjNGU21jSHF6RkFKLWJXVmoyeVoyZW90dlM3X1c1WWlhMllBSWxISFFudkdlN3pzdEh0ME9jRTVaSVZZQ04yQjc1Q0J3R09TVUtLbEdWTFZXaVAxNmJpSWJCcTF6NXVLUXMzNVZIdDY0bVk3NVNxdi1wRVgzU2tmam44NDFPWS1KLW84NjNSUzBQWG1yaGFYWkk3X3ZpazNBMVZSZw?oc=5",
-              "sentiment": "POSITIVE",
-              "label": "偏利多",
-              "hits": [
-                "翻倍",
-                "獲利王"
-              ],
-              "has_nuclear": false,
-              "is_recent_48h": false
-            }
-          ]
+          "entry_date": "2026-12-16",
+          "entry_price": 131.26,
+          "shares": 380,
+          "total_cost": 49949.8,
+          "stop_price": 123.38,
+          "initial_stop": 123.38,
+          "highest_close": 129.5,
+          "last_close": 127.0,
+          "quote_stale": false,
+          "trailing_active": false,
+          "buy_reason": "6 條波段排雷全過（站上季線 +3.2%、站上月線）；新聞偏利多（利多 5 則／利空 0 則）；三大法人近 5 日買超 +4,041 張；最新月營收年增 +19.7%",
+          "news_summary": "新聞偏利多（利多 5 則／利空 0 則）"
         },
         {
-          "created_date": "2026-12-15",
-          "action": "BUY",
           "code": "1216",
           "name": "統一",
           "sector": "食品防禦",
           "asset_class": "TW_GENERAL_STOCK",
-          "est_price": 78.4,
-          "est_shares": 635,
-          "budget_twd": 50000.0,
-          "est_amount": 49886,
-          "stop_price": 73.7,
-          "est_risk_pct": 0.62,
-          "reason": "6 條波段排雷全過（站上季線 +1.4%、站上月線）；新聞中性（利多 0 則／利空 0 則）；三大法人近 5 日買超 +2,482 張；最新月營收年增 +6.4%",
-          "news_summary": "新聞中性（利多 0 則／利空 0 則）",
+          "entry_date": "2026-12-16",
+          "entry_price": 77.76,
+          "shares": 641,
+          "total_cost": 49915.16,
+          "stop_price": 73.09,
+          "initial_stop": 73.09,
+          "highest_close": 77.4,
+          "last_close": 76.4,
+          "quote_stale": false,
+          "trailing_active": false,
+          "buy_reason": "6 條波段排雷全過（站上季線 +1.4%、站上月線）；新聞中性（利多 0 則／利空 0 則）；三大法人近 5 日買超 +2,482 張；最新月營收年增 +6.4%",
+          "news_summary": "新聞中性（利多 0 則／利空 0 則）"
+        }
+      ],
+      "pending_orders": [
+        {
+          "created_date": "2026-12-17",
+          "action": "SELL",
+          "code": "3045",
+          "name": "台灣大",
+          "asset_class": "TW_GENERAL_STOCK",
+          "est_price": 127.0,
+          "est_shares": 380,
+          "est_amount": 48260,
+          "stop_price": 123.38,
+          "reason": "跌破 60MA 季線趨勢破壞",
+          "news_summary": "未過排雷略過新聞",
+          "news_items": []
+        },
+        {
+          "created_date": "2026-12-17",
+          "action": "SELL",
+          "code": "1216",
+          "name": "統一",
+          "asset_class": "TW_GENERAL_STOCK",
+          "est_price": 76.4,
+          "est_shares": 641,
+          "est_amount": 48972,
+          "stop_price": 73.09,
+          "reason": "收盤跌破 20MA 月線轉弱；跌破 60MA 季線趨勢破壞",
+          "news_summary": "新聞偏利多（利多 1 則／利空 0 則）",
           "news_items": [
             {
-              "date": "2026-12-11",
-              "title": "統一(1216)成分股、持股明細總覽",
-              "source": "口袋證券",
-              "link": "https://news.google.com/rss/articles/CBMiSkFVX3lxTE5zc3llcklWYmFtT0xYLVlwUEhuczl1TndpbDBkeEtkQk5nSFFneDFRX3JoUE84TlpYcUNsUWlJbjd3bVpLVUl2a3ZB?oc=5",
+              "date": "2026-12-16",
+              "title": "【零股排行榜】 盤中零股成交量TOP 20｜0050 元大台灣50、00919 群益台灣精選高息、00406A 主動中信台灣收益、0056 元大高股息、2330 台積電 (1216)｜豐雲學堂2026 年 12 月",
+              "source": "永豐金證券",
+              "link": "https://news.google.com/rss/articles/CBMipgVBVV95cUxPWU5BWk1UcWs3QWFlM0NuNzlkWDFtaHhNWVpVRFhSbnBfT0gxaGhsR054WE1CNUx1RjNyN0pJaUtVWjZzTThDcWhyNWNTQzRoLVh2NXpmbjIzM1Rwc2Z0Z0JHcm42dkp3WE1vd1JjNElaZ3I1ck56aTQwUTNrdVduajI1bVpzeWNvZ0ZOYlN4SEFfMGRXM3F0QmluZW9DVUItN09SdmYyU05qS3EzSVRaQVpLLUQ0MTRuVVZxVk1IM2c5UFlWRWIyTGpwbEgzYkFuRTN3eWE5bE96NEN4VlZNNFpnbWFZS1NBMDJPbUE2Rkt1X0owNjdwenVCbmhWYTBzU1UwbFdnYVRJVDlETUl6Ri1wdEZnQ2k0NTAwSzhIWVRCVmJQRWxZMmVXdExzSHdsR1BYTjRvdWkxNHdWWUk5LURjRkRYMV83TnR3TlQzQXZaWnk5ejc1QzBBWDhRdGJQTFdJdmlkTEVsWXFWckdWTV9JNVhQWEVVV0daa1hIbHlNcm00UkttOHg2THlzVG96bl9LWXA2UmxoNjlFUTl0Qnk3VTVBY2Q3YmMxOTg5dlVlRGJXN3dwbGJIaHhZV0dCdF81alpUNUNHSlNGRVpLNGVoS1B2QVVvSV9zSS1VNkdMZWxKaktQOGxIV0RHU1lzUnV6MEVUZnlDajVnaEZubHpqd0xlcjNyMHlLbElqMkM1ZWl6UXgwbWRwQWlqczVxTmtLNVI0eEZ1UGpfdFlXZVdnaHViVzZfMWw4QkdlOExBS1JpRjVScXVLaUhFR25Za3hXRWFoQWM2TVg2anZ2TUplTE1KV0VNSUY2ajJPYl9tV0tpekV5M19nNTI3SGdfOG1udzkyd3g2MmlPelZOTmJheXdiQTlzeUIzUjJYVHcxc1FtMEE?oc=5",
+              "sentiment": "NEUTRAL",
+              "label": "中性",
+              "hits": [],
+              "has_nuclear": false,
+              "is_recent_48h": true
+            },
+            {
+              "date": "2026-12-15",
+              "title": "【即時新聞】統一入列00918成分股，殖利率3.8%吸引避險資金進駐！",
+              "source": "CMoney投資網誌",
+              "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxPaGduaUxOWHNmeFFOTnREVThEbXJiNmVGVXFFRTNqOVNrUHpLU1lmOTcxeE81X3RqRUV1ZGxJMjIwSk5FNngwTFhzbUNia0xFUnpQNElhZ1d6WHFJV01SWEg0cHBWUTdrZUlUdzhBVjFYM29PZG1YRFFkNll6ZGREN3hMa09DbDRZaHMzMW5SUjU?oc=5",
+              "sentiment": "NEUTRAL",
+              "label": "中性",
+              "hits": [],
+              "has_nuclear": false,
+              "is_recent_48h": true
+            },
+            {
+              "date": "2026-12-17",
+              "title": "統一集團玲廊滿藝攜手太子文旅推出限量藝術迎賓禮",
+              "source": "鉅亨網",
+              "link": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE5pcFRFRmFkOHQ1dm5hWUZ3N0F3Zmd4ZjZXc1dLQV9OamJFWm5pUENhWHlnbDNEenItREtkSkYxMHdKT2R3alBVVVhhdDVGY00?oc=5",
+              "sentiment": "NEUTRAL",
+              "label": "中性",
+              "hits": [],
+              "has_nuclear": false,
+              "is_recent_48h": true
+            }
+          ]
+        },
+        {
+          "created_date": "2026-12-17",
+          "action": "BUY",
+          "code": "2412",
+          "name": "中華電",
+          "sector": "電信防禦",
+          "asset_class": "TW_GENERAL_STOCK",
+          "est_price": 171.0,
+          "est_shares": 289,
+          "budget_twd": 49736.74,
+          "est_amount": 49517,
+          "stop_price": 160.74,
+          "est_risk_pct": 0.62,
+          "reason": "6 條波段排雷全過（站上季線 +8.1%、站上月線）；新聞偏利多（利多 3 則／利空 0 則）；三大法人近 5 日買超 +15,424 張；最新月營收年增 +8.8%",
+          "news_summary": "新聞偏利多（利多 3 則／利空 0 則）",
+          "news_items": [
+            {
+              "date": "2026-12-15",
+              "title": "中華電（2412）做什麼？電信龍頭為何股價再度創高？AI資料中心、資產活化、新創布局全解析｜股市話題",
+              "source": "永豐金證券",
+              "link": "https://news.google.com/rss/articles/CBMiywRBVV95cUxOa3Q3WF8zcktqM19TTmNwX1RJWGdTdFRBOVpXODA2WGh3UjZzbDdHUHJ1d24yMkg5RG04SjNFTG1xcVZrb0tTRXNVdlAtR0JSQXdtSVhpM293MnJ4VUJUSTQyVkliY0Zwb1FFQnAyWVM1UG1FSzh5TUpyYTk3N2Y3S0t6azlGckRIVXA5UjhqUE5yMkVqR05TdU9QZ3NHcXBWQm1PLVdlUDlrcER3b3kyQmYwNHl5dnB3UjFDNGJZOFYxS1VjVnFtZEJiT0Z6Z0RXVGRuSVpxNk5BY0UyR182VXdGa3RUaGl6dTVnQXRfTU96OEVjN3RkNzZ2cExMLUxYR2hyX3dMRXZxRDNRMWlxdVVURHNTVEM4MkplX3FPa0FHY2VrNWlpOUFIM1FDd3V0NWdsaWZwTnE3ODMtZXBmd1BVdkFPSmNSNzZnSHVrdktDOGt5eFZ0ekctMmpxSG9KbVBVRTZnNGtEc3Myb1p0aHVFY0FyaUV1blBJbXEtakV0bk9iVGhBSnZYUDFVQXJSVUl0YlA2endVdVRWSzlKejJfQjJIWjB5ZVowOTNTaTVyNG96TTdtdG9zRkxDZUtFWWEyMmNSdzRnV3dpaGlNeU10ZXhOZFljcWVGX0tnS0VLYXZ5ak1KZGRRWkp1aFF4ZXA1SUhjQTAwcU0yTlRjRFZ4aFdiel9CeU8tNzQ4Y2VNb2hBZTJ2QmoxUXJNY1dfOHN0SGI2SzREZlktY1VGNUU0bGxGZERlM3NZS18wUkd5TGk0ZGt0V1o0Zw?oc=5",
+              "sentiment": "NEUTRAL",
+              "label": "中性",
+              "hits": [],
+              "has_nuclear": false,
+              "is_recent_48h": true
+            },
+            {
+              "date": "2026-12-14",
+              "title": "【即時新聞】中華電無懼台股震盪平歷史高價171元！11月營收穩健成長",
+              "source": "CMoney投資網誌",
+              "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNQkJMT2piemE3LU9uQ3RPSm9iMGhPV2UyRFNQQU1MQnFvTGlzYWpuQnpVNkQ3Q0gtN1lHX3RIbTduTGdRRkZublc2a2pkVDc0QXI2SjczVDJzLVoxUVo2QjRvY1lGZEtnWVQwdTFtOGZfaHBxenJ4eUd1VHJiUThaSEs4VGRnYVgyUllISnpzNmE?oc=5",
+              "sentiment": "POSITIVE",
+              "label": "偏利多",
+              "hits": [
+                "歷史高價",
+                "穩健成長"
+              ],
+              "has_nuclear": false,
+              "is_recent_48h": false
+            },
+            {
+              "date": "2026-12-14",
+              "title": "16檔面面俱到股 中華電、統一等作帳行情再衝一波",
+              "source": "UDN",
+              "link": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE15NDFCSXVhdFA5VUVvcTRLdUZhMGxqSEZMZG11T2hwak5jX3V1Y2xhSjJCeW0tYU9Ca0xQNS1hRkUxOUNBZzN6MkRXRVRfSFE30gFWQVVfeXFMTXFYOFJPMjVYYkFqTm5ZT2NmLUJPUkU4RGdWSlluS2RjQWREaDFaTXpITDBGOXdtUEM3djZUUGJmT0FVUkRuSUkzYmJxTXUxR2diRVBTdHc?oc=5",
               "sentiment": "NEUTRAL",
               "label": "中性",
               "hits": [],
@@ -135,19 +201,70 @@
         }
       ],
       "cooldowns": {},
-      "trade_history": []
+      "trade_history": [
+        {
+          "date": "2026-12-16",
+          "action": "BUY",
+          "code": "3045",
+          "name": "台灣大",
+          "asset_class": "TW_GENERAL_STOCK",
+          "shares": 380,
+          "raw_exec_price": 131.0,
+          "price": 131.26,
+          "slippage_applied": true,
+          "gross": 49878.8,
+          "fee": 71,
+          "tax": 0,
+          "net_amount": 49949.8,
+          "pnl": null,
+          "pnl_pct": null,
+          "stop_price": 123.38,
+          "reason": "6 條波段排雷全過（站上季線 +3.2%、站上月線）；新聞偏利多（利多 5 則／利空 0 則）；三大法人近 5 日買超 +4,041 張；最新月營收年增 +19.7%（含零股 +0.2% 滑價，原開盤 131.0 元）"
+        },
+        {
+          "date": "2026-12-16",
+          "action": "BUY",
+          "code": "1216",
+          "name": "統一",
+          "asset_class": "TW_GENERAL_STOCK",
+          "shares": 641,
+          "raw_exec_price": 77.6,
+          "price": 77.76,
+          "slippage_applied": true,
+          "gross": 49844.16,
+          "fee": 71,
+          "tax": 0,
+          "net_amount": 49915.16,
+          "pnl": null,
+          "pnl_pct": null,
+          "stop_price": 73.09,
+          "reason": "6 條波段排雷全過（站上季線 +1.4%、站上月線）；新聞中性（利多 0 則／利空 0 則）；三大法人近 5 日買超 +2,482 張；最新月營收年增 +6.4%（含零股 +0.2% 滑價，原開盤 77.6 元）"
+        }
+      ]
     },
     "bench_0050": {
-      "cash": 500000.0,
+      "cash": 71.4,
       "total_invested": 500000.0,
-      "nav": 1.0,
+      "nav": 1.068029,
       "units": 500000.0,
       "realized_dividends": 0.0,
-      "shares": 0,
-      "avg_cost": 0.0,
-      "pending_buy_all": true,
-      "trade_history": [],
-      "last_close": 85.0
+      "shares": 5936,
+      "avg_cost": 84.2198,
+      "pending_buy_all": false,
+      "trade_history": [
+        {
+          "date": "2026-12-16",
+          "action": "BUY",
+          "code": "0050",
+          "shares": 5936,
+          "raw_exec_price": 84.1,
+          "price": 84.1,
+          "slippage_applied": false,
+          "fee": 711,
+          "total_cost": 499928.6
+        }
+      ],
+      "last_close": 89.95
     },
     "deposits": [
       {
@@ -177,9 +294,239 @@
         "bench_above_ma20": false,
         "cash": 500000,
         "positions_count": 0
+      },
+      {
+        "date": "2026-12-16",
+        "total_invested": 500000,
+        "ai_equity": 498958,
+        "ai_nav": 0.997917,
+        "ai_twr_pct": -0.21,
+        "ai_return_pct": -0.21,
+        "ai_simple_return_pct": -0.21,
+        "bench_equity": 513535,
+        "bench_nav": 1.027071,
+        "bench_twr_pct": 2.71,
+        "bench_return_pct": 2.71,
+        "bench_simple_return_pct": 2.71,
+        "alpha_pct": -2.92,
+        "bench_above_ma20": false,
+        "cash": 400135,
+        "positions_count": 2
+      },
+      {
+        "date": "2026-12-17",
+        "total_invested": 500000,
+        "ai_equity": 497367,
+        "ai_nav": 0.994735,
+        "ai_twr_pct": -0.53,
+        "ai_return_pct": -0.53,
+        "ai_simple_return_pct": -0.53,
+        "bench_equity": 534015,
+        "bench_nav": 1.068029,
+        "bench_twr_pct": 6.8,
+        "bench_return_pct": 6.8,
+        "bench_simple_return_pct": 6.8,
+        "alpha_pct": -7.33,
+        "bench_above_ma20": false,
+        "cash": 400135,
+        "positions_count": 2
       }
     ],
     "daily_reports": [
+      {
+        "date": "2026-12-17",
+        "headline": "【大盤季線下減速】明日開盤預計買進 2412 中華電（約 5.0 萬）；預計賣出 3045 台灣大、1216 統一。",
+        "regime_mode": "BEAR_DEFENSIVE",
+        "is_catchup": false,
+        "deposits": [],
+        "dividends": [],
+        "executed_trades": [],
+        "skipped_orders": [],
+        "bench_events": [],
+        "planned_orders": [
+          {
+            "created_date": "2026-12-17",
+            "action": "SELL",
+            "code": "3045",
+            "name": "台灣大",
+            "asset_class": "TW_GENERAL_STOCK",
+            "est_price": 127.0,
+            "est_shares": 380,
+            "est_amount": 48260,
+            "stop_price": 123.38,
+            "reason": "跌破 60MA 季線趨勢破壞",
+            "news_summary": "未過排雷略過新聞",
+            "news_items": []
+          },
+          {
+            "created_date": "2026-12-17",
+            "action": "SELL",
+            "code": "1216",
+            "name": "統一",
+            "asset_class": "TW_GENERAL_STOCK",
+            "est_price": 76.4,
+            "est_shares": 641,
+            "est_amount": 48972,
+            "stop_price": 73.09,
+            "reason": "收盤跌破 20MA 月線轉弱；跌破 60MA 季線趨勢破壞",
+            "news_summary": "新聞偏利多（利多 1 則／利空 0 則）",
+            "news_items": [
+              {
+                "date": "2026-12-16",
+                "title": "【零股排行榜】 盤中零股成交量TOP 20｜0050 元大台灣50、00919 群益台灣精選高息、00406A 主動中信台灣收益、0056 元大高股息、2330 台積電 (1216)｜豐雲學堂2026 年 12 月",
+                "source": "永豐金證券",
+                "link": "https://news.google.com/rss/articles/CBMipgVBVV95cUxPWU5BWk1UcWs3QWFlM0NuNzlkWDFtaHhNWVpVRFhSbnBfT0gxaGhsR054WE1CNUx1RjNyN0pJaUtVWjZzTThDcWhyNWNTQzRoLVh2NXpmbjIzM1Rwc2Z0Z0JHcm42dkp3WE1vd1JjNElaZ3I1ck56aTQwUTNrdVduajI1bVpzeWNvZ0ZOYlN4SEFfMGRXM3F0QmluZW9DVUItN09SdmYyU05qS3EzSVRaQVpLLUQ0MTRuVVZxVk1IM2c5UFlWRWIyTGpwbEgzYkFuRTN3eWE5bE96NEN4VlZNNFpnbWFZS1NBMDJPbUE2Rkt1X0owNjdwenVCbmhWYTBzU1UwbFdnYVRJVDlETUl6Ri1wdEZnQ2k0NTAwSzhIWVRCVmJQRWxZMmVXdExzSHdsR1BYTjRvdWkxNHdWWUk5LURjRkRYMV83TnR3TlQzQXZaWnk5ejc1QzBBWDhRdGJQTFdJdmlkTEVsWXFWckdWTV9JNVhQWEVVV0daa1hIbHlNcm00UkttOHg2THlzVG96bl9LWXA2UmxoNjlFUTl0Qnk3VTVBY2Q3YmMxOTg5dlVlRGJXN3dwbGJIaHhZV0dCdF81alpUNUNHSlNGRVpLNGVoS1B2QVVvSV9zSS1VNkdMZWxKaktQOGxIV0RHU1lzUnV6MEVUZnlDajVnaEZubHpqd0xlcjNyMHlLbElqMkM1ZWl6UXgwbWRwQWlqczVxTmtLNVI0eEZ1UGpfdFlXZVdnaHViVzZfMWw4QkdlOExBS1JpRjVScXVLaUhFR25Za3hXRWFoQWM2TVg2anZ2TUplTE1KV0VNSUY2ajJPYl9tV0tpekV5M19nNTI3SGdfOG1udzkyd3g2MmlPelZOTmJheXdiQTlzeUIzUjJYVHcxc1FtMEE?oc=5",
+                "sentiment": "NEUTRAL",
+                "label": "中性",
+                "hits": [],
+                "has_nuclear": false,
+                "is_recent_48h": true
+              },
+              {
+                "date": "2026-12-15",
+                "title": "【即時新聞】統一入列00918成分股，殖利率3.8%吸引避險資金進駐！",
+                "source": "CMoney投資網誌",
+                "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxPaGduaUxOWHNmeFFOTnREVThEbXJiNmVGVXFFRTNqOVNrUHpLU1lmOTcxeE81X3RqRUV1ZGxJMjIwSk5FNngwTFhzbUNia0xFUnpQNElhZ1d6WHFJV01SWEg0cHBWUTdrZUlUdzhBVjFYM29PZG1YRFFkNll6ZGREN3hMa09DbDRZaHMzMW5SUjU?oc=5",
+                "sentiment": "NEUTRAL",
+                "label": "中性",
+                "hits": [],
+                "has_nuclear": false,
+                "is_recent_48h": true
+              },
+              {
+                "date": "2026-12-17",
+                "title": "統一集團玲廊滿藝攜手太子文旅推出限量藝術迎賓禮",
+                "source": "鉅亨網",
+                "link": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE5pcFRFRmFkOHQ1dm5hWUZ3N0F3Zmd4ZjZXc1dLQV9OamJFWm5pUENhWHlnbDNEenItREtkSkYxMHdKT2R3alBVVVhhdDVGY00?oc=5",
+                "sentiment": "NEUTRAL",
+                "label": "中性",
+                "hits": [],
+                "has_nuclear": false,
+                "is_recent_48h": true
+              }
+            ]
+          },
+          {
+            "created_date": "2026-12-17",
+            "action": "BUY",
+            "code": "2412",
+            "name": "中華電",
+            "sector": "電信防禦",
+            "asset_class": "TW_GENERAL_STOCK",
+            "est_price": 171.0,
+            "est_shares": 289,
+            "budget_twd": 49736.74,
+            "est_amount": 49517,
+            "stop_price": 160.74,
+            "est_risk_pct": 0.62,
+            "reason": "6 條波段排雷全過（站上季線 +8.1%、站上月線）；新聞偏利多（利多 3 則／利空 0 則）；三大法人近 5 日買超 +15,424 張；最新月營收年增 +8.8%",
+            "news_summary": "新聞偏利多（利多 3 則／利空 0 則）",
+            "news_items": [
+              {
+                "date": "2026-12-15",
+                "title": "中華電（2412）做什麼？電信龍頭為何股價再度創高？AI資料中心、資產活化、新創布局全解析｜股市話題",
+                "source": "永豐金證券",
+                "link": "https://news.google.com/rss/articles/CBMiywRBVV95cUxOa3Q3WF8zcktqM19TTmNwX1RJWGdTdFRBOVpXODA2WGh3UjZzbDdHUHJ1d24yMkg5RG04SjNFTG1xcVZrb0tTRXNVdlAtR0JSQXdtSVhpM293MnJ4VUJUSTQyVkliY0Zwb1FFQnAyWVM1UG1FSzh5TUpyYTk3N2Y3S0t6azlGckRIVXA5UjhqUE5yMkVqR05TdU9QZ3NHcXBWQm1PLVdlUDlrcER3b3kyQmYwNHl5dnB3UjFDNGJZOFYxS1VjVnFtZEJiT0Z6Z0RXVGRuSVpxNk5BY0UyR182VXdGa3RUaGl6dTVnQXRfTU96OEVjN3RkNzZ2cExMLUxYR2hyX3dMRXZxRDNRMWlxdVVURHNTVEM4MkplX3FPa0FHY2VrNWlpOUFIM1FDd3V0NWdsaWZwTnE3ODMtZXBmd1BVdkFPSmNSNzZnSHVrdktDOGt5eFZ0ekctMmpxSG9KbVBVRTZnNGtEc3Myb1p0aHVFY0FyaUV1blBJbXEtakV0bk9iVGhBSnZYUDFVQXJSVUl0YlA2endVdVRWSzlKejJfQjJIWjB5ZVowOTNTaTVyNG96TTdtdG9zRkxDZUtFWWEyMmNSdzRnV3dpaGlNeU10ZXhOZFljcWVGX0tnS0VLYXZ5ak1KZGRRWkp1aFF4ZXA1SUhjQTAwcU0yTlRjRFZ4aFdiel9CeU8tNzQ4Y2VNb2hBZTJ2QmoxUXJNY1dfOHN0SGI2SzREZlktY1VGNUU0bGxGZERlM3NZS18wUkd5TGk0ZGt0V1o0Zw?oc=5",
+                "sentiment": "NEUTRAL",
+                "label": "中性",
+                "hits": [],
+                "has_nuclear": false,
+                "is_recent_48h": true
+              },
+              {
+                "date": "2026-12-14",
+                "title": "【即時新聞】中華電無懼台股震盪平歷史高價171元！11月營收穩健成長",
+                "source": "CMoney投資網誌",
+                "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNQkJMT2piemE3LU9uQ3RPSm9iMGhPV2UyRFNQQU1MQnFvTGlzYWpuQnpVNkQ3Q0gtN1lHX3RIbTduTGdRRkZublc2a2pkVDc0QXI2SjczVDJzLVoxUVo2QjRvY1lGZEtnWVQwdTFtOGZfaHBxenJ4eUd1VHJiUThaSEs4VGRnYVgyUllISnpzNmE?oc=5",
+                "sentiment": "POSITIVE",
+                "label": "偏利多",
+                "hits": [
+                  "歷史高價",
+                  "穩健成長"
+                ],
+                "has_nuclear": false,
+                "is_recent_48h": false
+              },
+              {
+                "date": "2026-12-14",
+                "title": "16檔面面俱到股 中華電、統一等作帳行情再衝一波",
+                "source": "UDN",
+                "link": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE15NDFCSXVhdFA5VUVvcTRLdUZhMGxqSEZMZG11T2hwak5jX3V1Y2xhSjJCeW0tYU9Ca0xQNS1hRkUxOUNBZzN6MkRXRVRfSFE30gFWQVVfeXFMTXFYOFJPMjVYYkFqTm5ZT2NmLUJPUkU4RGdWSlluS2RjQWREaDFaTXpITDBGOXdtUEM3djZUUGJmT0FVUkRuSUkzYmJxTXUxR2diRVBTdHc?oc=5",
+                "sentiment": "NEUTRAL",
+                "label": "中性",
+                "hits": [],
+                "has_nuclear": false,
+                "is_recent_48h": false
+              }
+            ]
+          }
+        ],
+        "ai_equity": 497367,
+        "ai_return_pct": -0.53,
+        "ai_simple_return_pct": -0.53,
+        "bench_equity": 534015,
+        "bench_return_pct": 6.8,
+        "pass_count": 3
+      },
+      {
+        "date": "2026-12-16",
+        "headline": "【跨日補帳結算】已完成 2026-12-16 既有委託成交、除權息與停損結算（成交 2 筆）。",
+        "regime_mode": "BEAR_DEFENSIVE",
+        "is_catchup": true,
+        "deposits": [],
+        "dividends": [],
+        "executed_trades": [
+          {
+            "date": "2026-12-16",
+            "action": "BUY",
+            "code": "3045",
+            "name": "台灣大",
+            "asset_class": "TW_GENERAL_STOCK",
+            "shares": 380,
+            "raw_exec_price": 131.0,
+            "price": 131.26,
+            "slippage_applied": true,
+            "gross": 49878.8,
+            "fee": 71,
+            "tax": 0,
+            "net_amount": 49949.8,
+            "pnl": null,
+            "pnl_pct": null,
+            "stop_price": 123.38,
+            "reason": "6 條波段排雷全過（站上季線 +3.2%、站上月線）；新聞偏利多（利多 5 則／利空 0 則）；三大法人近 5 日買超 +4,041 張；最新月營收年增 +19.7%（含零股 +0.2% 滑價，原開盤 131.0 元）"
+          },
+          {
+            "date": "2026-12-16",
+            "action": "BUY",
+            "code": "1216",
+            "name": "統一",
+            "asset_class": "TW_GENERAL_STOCK",
+            "shares": 641,
+            "raw_exec_price": 77.6,
+            "price": 77.76,
+            "slippage_applied": true,
+            "gross": 49844.16,
+            "fee": 71,
+            "tax": 0,
+            "net_amount": 49915.16,
+            "pnl": null,
+            "pnl_pct": null,
+            "stop_price": 73.09,
+            "reason": "6 條波段排雷全過（站上季線 +1.4%、站上月線）；新聞中性（利多 0 則／利空 0 則）；三大法人近 5 日買超 +2,482 張；最新月營收年增 +6.4%（含零股 +0.2% 滑價，原開盤 77.6 元）"
+          }
+        ],
+        "skipped_orders": [],
+        "bench_events": [
+          "0050 對照組於 2026-12-16 買進 5,936 股，成交價 84.1 元，花費 499,929 元"
+        ],
+        "planned_orders": [],
+        "ai_equity": 498958,
+        "ai_return_pct": -0.21,
+        "ai_simple_return_pct": -0.21,
+        "bench_equity": 513535,
+        "bench_return_pct": 2.71,
+        "pass_count": 3
+      },
       {
         "date": "2026-12-15",
         "headline": "【大盤季線下減速】明日開盤預計買進 3045 台灣大（約 5.0 萬）、1216 統一（約 5.0 萬）。",
@@ -289,7 +636,7 @@
     ],
     "risk_regime": {
       "mode": "BEAR_DEFENSIVE",
-      "label": "大盤 0050 在季線下（-16.8%）：自動減速保護，單檔上限 10%、最多 3 檔（風險 2.0%）",
+      "label": "大盤 0050 在季線下（-11.3%）：自動減速保護，單檔上限 10%、最多 3 檔（風險 2.0%）",
       "market_bear": true,
       "breaker_on": false,
       "recovery_buffer_on": false,
@@ -301,8 +648,8 @@
       "single_alloc_pct": 0.1,
       "single_risk_pct": 0.02,
       "consecutive_losses": 0,
-      "current_drawdown_pct": 0.0,
-      "max_drawdown_pct": 0.0,
+      "current_drawdown_pct": -0.53,
+      "max_drawdown_pct": -0.53,
       "closed_trades": 0,
       "win_rate_pct": null,
       "avg_win_twd": 0,
@@ -313,20 +660,20 @@
     "latest_benchmark": {
       "code": "0050",
       "name": "元大台灣50",
-      "close": 85.0,
-      "bias60_pct": -16.76,
+      "close": 89.95,
+      "bias60_pct": -11.32,
       "above_ma20": false,
-      "change_pct": -2.35,
-      "shares": 0,
-      "cash": 500000,
-      "equity": 500000,
-      "nav": 1.0,
-      "return_pct": 0.0,
-      "simple_return_pct": 0.0,
+      "change_pct": 3.99,
+      "shares": 5936,
+      "cash": 71,
+      "equity": 534015,
+      "nav": 1.068029,
+      "return_pct": 6.8,
+      "simple_return_pct": 6.8,
       "realized_dividends": 0,
-      "pending_buy_all": true
+      "pending_buy_all": false
     },
     "rerun_audit": [],
-    "updated_at": "2026-12-17 01:07"
+    "updated_at": "2026-12-17 20:27"
   }
 }
