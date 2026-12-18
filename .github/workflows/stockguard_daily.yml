@@ -1,22 +1,20 @@
-name: StockGuard 每日盤後 AI 50萬模擬盤
+name: StockGuard Daily Paper Trade
 
 on:
   schedule:
-    # UTC 08:41 = 台灣 16:41（主結算窗，避開 :00/:30/:35 全球排程尖峰）
-    - cron: "41 8 * * 1-5"
-    # UTC 09:17 = 台灣 17:17（第一保底補跑窗；若 16:41 已結算則數秒內冪等略過）
-    - cron: "17 9 * * 1-5"
-    # UTC 11:13 = 台灣 19:13（晚間最後保底窗；防下午 GitHub 丟包或行情源延遲）
-    - cron: "13 11 * * 1-5"
+    - cron: '41 8 * * 1-5'
+    - cron: '17 9 * * 1-5'
+    - cron: '13 11 * * 1-5'
+    - cron: '47 11 * * 1-5'
   push:
     branches:
       - main
     paths:
-      - ".github/workflows/daily_paper_trade.yml"
+      - ".github/workflows/stockguard_daily.yml"
   workflow_dispatch:
     inputs:
       mode:
-        description: "執行模式（normal=正常結算 / render_only=僅重繪網頁 / rerun_last_day=安全回滾重跑最後一日）"
+        description: "Run mode (normal / render_only / rerun_last_day)"
         required: true
         default: "normal"
         type: choice
@@ -47,7 +45,7 @@ jobs:
       - name: Run TDD guardrail unit tests
         run: python -u -X utf8 -m unittest discover -s tests -v
 
-      - name: Execute daily Taiwan stock simulation & news scan
+      - name: Execute daily Taiwan stock simulation and news scan
         env:
           RUN_MODE: ${{ github.event.inputs.mode || 'normal' }}
         run: |
@@ -59,21 +57,21 @@ jobs:
             python -u -X utf8 run_daily.py
           fi
 
-      - name: Commit updated ledger & static dashboard
+      - name: Commit updated ledger and static dashboard
         run: |
           git config user.name "StockGuard Cloud Bot"
           git config user.email "stockguard-bot@users.noreply.github.com"
           git add state/ledger.json state/ledger_prev.json state/fundamentals_cache.json docs/index.html docs/dashboard_data.json
           git rm -f --ignore-unmatch docs/ledger_latest.json
           if git diff --cached --quiet; then
-            echo "今日無新交易日異動（週末或已結算），略過提交。"
+            echo "No new trading day changes; skipped commit."
           else
             git commit -m "chore(sim): daily AI paper trade update $(date -u +'%Y-%m-%d')"
             for i in 1 2 3; do
               if git push origin HEAD:main; then
                 exit 0
               fi
-              echo "推送衝突，執行 rebase 重試 ($i/3)..."
+              echo "Push conflict; rebasing and retrying ($i/3)..."
               git pull --rebase --autostash origin main
               sleep $((i * 3))
             done
