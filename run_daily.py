@@ -59,12 +59,17 @@ def render_static_site(dashboard_data: dict[str, Any] | None, *, standalone: boo
     if tpl_path.is_file():
         tpl = tpl_path.read_text(encoding="utf-8")
         # 正式 GitHub Pages 版不內嵌巨型 JSON，保持 docs/index.html 每日零無謂 Diff
-        clean_html = tpl.replace("__STANDALONE_JSON__", "null")
+        clean_html = tpl.replace("__STANDALONE_JSON__", "null").replace("__STANDALONE_BACKTEST_JSON__", "null")
         _atomic_write_text(out_html, clean_html)
 
         if standalone and dashboard_data is not None:
             compact = json.dumps(dashboard_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-            standalone_html = tpl.replace("__STANDALONE_JSON__", compact)
+            bt_path = ROOT / "docs" / "backtest_summary.json"
+            bt_compact = bt_path.read_text(encoding="utf-8").replace("</", "<\\/") if bt_path.is_file() else "null"
+            standalone_html = (
+                tpl.replace("__STANDALONE_JSON__", compact)
+                .replace("__STANDALONE_BACKTEST_JSON__", bt_compact)
+            )
             _atomic_write_text(ROOT / "docs" / "standalone.html", standalone_html)
     return out_html
 
@@ -150,6 +155,7 @@ def run_with_catchup(
 def main() -> int:
     parser = argparse.ArgumentParser(description="StockGuard-Cloud v2.0 每日盤後 AI 50萬模擬盤引擎")
     parser.add_argument("--render-only", action="store_true", help="僅重新渲染靜態網頁（零改動帳本）")
+    parser.add_argument("--refresh-radar", action="store_true", help="零改動歷史帳本，僅以 v3.0 掃描器重刷 docs/dashboard_data.json 雷達欄位")
     parser.add_argument("--rerun-last-day", action="store_true", help="安全回滾至 ledger_prev.json 並重跑最後一個已結算交易日")
     parser.add_argument("--standalone", action="store_true", help="額外產出 docs/standalone.html 供本機雙擊離線開啟")
     parser.add_argument("--reset-clean", action="store_true", help="【管理專用】清除舊帳本並以今日基準重新開帳（50 萬零成交）")
@@ -173,6 +179,31 @@ def main() -> int:
             return 2
         out = render_static_site(dash_data, standalone=args.standalone)
         print(f"[OK] 已純渲染靜態網頁（帳本未異動）：{out}")
+        return 0
+
+    if args.refresh_radar:
+        if not ledger_path.is_file() or not dashboard_path.is_file():
+            print("錯誤：--refresh-radar 需要既有 state/ledger.json 與 docs/dashboard_data.json", file=sys.stderr)
+            return 2
+        universe = json.loads(universe_path.read_text(encoding="utf-8"))
+        led = migrate_ledger(json.loads(ledger_path.read_text(encoding="utf-8")))
+        old_dash = json.loads(dashboard_path.read_text(encoding="utf-8"))
+        held_codes = {p["code"] for p in (led["ai_account"].get("positions") or [])}
+        print(f"[v3.0 雷達熱刷新] 零改動既有交易帳本，重掃 {len(universe['stocks'])} 檔補齊小哥四季／布林／斜率指標...")
+        scan_data = scan_universe(universe, held_codes=held_codes, cache_path=cache_path)
+        order_rank = {"PASS": 0, "RED_FLAG": 1, "UNKNOWN": 2, "EXEMPT": 3}
+        radar = sorted(
+            scan_data["stocks"],
+            key=lambda s: (order_rank.get(s.get("overall_status", "UNKNOWN"), 9), -(s.get("news") or {}).get("score", 0), s["code"]),
+        )
+        new_dash = build_dashboard_data(
+            led,
+            radar=radar,
+            positions_view=old_dash.get("latest_positions_view") or [],
+            data_health=scan_data.get("data_health") or old_dash.get("data_health") or {},
+        )
+        out = render_static_site(new_dash, standalone=args.standalone)
+        print(f"[OK] 已熱刷新 v3.0 雷達視圖（state/ledger.json 零異動）：{out}")
         return 0
 
     universe = json.loads(universe_path.read_text(encoding="utf-8"))

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com; base-uri 'none'; form-action 'none';">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='rgb(37,99,235)'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='sans-serif' font-size='16' font-weight='700' fill='white'%3ES%3C/text%3E%3C/svg%3E">
-  <title>StockGuard 50萬 AI 台股模擬實戰看板 v2.0</title>
+  <title>StockGuard 50萬 AI 台股模擬實戰看板 v3.0</title>
   <style>
     :root {
       --bg-canvas: rgb(250, 250, 251);
@@ -523,7 +523,7 @@
       <h1 class="site-title">StockGuard 50萬 AI 實戰模擬盤</h1>
       <span class="site-meta num" id="lbl_header_meta">資料載入中...</span>
     </div>
-    <span class="site-meta" id="lbl_strategy_meta">穩健順勢＋新聞避雷派 v2.0｜週一～五盤後多時段自動結算</span>
+    <span class="site-meta" id="lbl_strategy_meta">穩健順勢 × 小哥籌碼營收派 v3.0｜週一～五盤後多時段自動結算</span>
   </header>
 
   <main class="wrap">
@@ -580,7 +580,8 @@
       <div class="tab-bar">
         <div class="tab-strip" role="tablist" aria-label="詳細分頁">
           <a role="tab" tabindex="0" class="tab-link" data-tab="overview" aria-selected="true">持股與走勢 PK</a>
-          <a role="tab" tabindex="0" class="tab-link" data-tab="radar" aria-selected="false" id="lbl_tab_radar">新聞雷達</a>
+          <a role="tab" tabindex="0" class="tab-link" data-tab="radar" aria-selected="false" id="lbl_tab_radar">新聞與四季雷達</a>
+          <a role="tab" tabindex="0" class="tab-link" data-tab="backtest" aria-selected="false" id="lbl_tab_backtest">5 年回測實證</a>
           <a role="tab" tabindex="0" class="tab-link" data-tab="ledger" aria-selected="false">交易與對帳明細</a>
           <a role="tab" tabindex="0" class="tab-link" data-tab="rules" aria-selected="false">公開操盤規則</a>
         </div>
@@ -640,6 +641,76 @@
             <tbody id="grd_radar_tbody"></tbody>
           </table>
         </div>
+      </div>
+
+      <!-- Tab 3b: 5-Year Historical Backtest Evidence (Same 56-Stock Universe) -->
+      <div id="tab_backtest" hidden>
+        <div class="radar-toolbar">
+          <div class="filter-group" id="grd_bt_strats" role="group" aria-label="選擇 5 年回測策略">
+            <button type="button" class="filter-btn" id="btn_bt_fusion" data-bt-strat="fusion_rev_xiaoge" aria-pressed="true">策略E：營收×小哥融合</button>
+            <button type="button" class="filter-btn" id="btn_bt_hybrid" data-bt-strat="core_satellite_50_50_e" aria-pressed="false">0050+融合 50/50</button>
+            <button type="button" class="filter-btn" id="btn_bt_xiaoge" data-bt-strat="xiaoge_bollinger_chip" aria-pressed="false">策略A：原小哥布林</button>
+            <button type="button" class="filter-btn" id="btn_bt_rev" data-bt-strat="revenue_pullback" aria-pressed="false">策略C：純月營收低接</button>
+            <button type="button" class="filter-btn" id="btn_bt_rebound" data-bt-strat="xiaoge_prodigal_rebound" aria-pressed="false">策略B：浪子回頭(警)</button>
+          </div>
+          <span class="site-meta num" id="lbl_bt_meta">載入 5 年實證資料中...</span>
+        </div>
+
+        <p class="site-meta" id="lbl_bt_subtitle" style="margin:0 0 14px;"></p>
+
+        <div class="score-grid" style="margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--border-subtle);">
+          <div class="score-cell">
+            <div class="score-label">5 年真實總報酬（扣稅費滑價）</div>
+            <div class="score-val num" id="lbl_bt_ret">-</div>
+            <div class="score-sub num" id="lbl_bt_ret_sub">-</div>
+          </div>
+          <div class="score-cell">
+            <div class="score-label">近 2 年嚴格盲測（勝率 / PF）</div>
+            <div class="score-val num" id="lbl_bt_oos">-</div>
+            <div class="score-sub num" id="lbl_bt_oos_sub">-</div>
+          </div>
+          <div class="score-cell">
+            <div class="score-label">歷史最大虧損（Max DD）</div>
+            <div class="score-val num down" id="lbl_bt_dd">-</div>
+            <div class="score-sub num" id="lbl_bt_dd_sub">-</div>
+          </div>
+          <div class="score-cell">
+            <div class="score-label">盲測紅綠燈判決</div>
+            <div class="score-sub" id="lbl_bt_verdict" style="margin-top:6px;font-size:14px;font-weight:800;color:var(--text-primary);">-</div>
+            <div class="score-sub num" id="lbl_bt_sharpe">-</div>
+          </div>
+        </div>
+
+        <div class="legend-row" style="margin-top:0;margin-bottom:8px;">
+          <span><span class="swatch" style="background:rgb(37, 99, 235);"></span>選定策略淨值（50 萬起）</span>
+          <span><span class="swatch" style="background:rgb(148, 163, 184);"></span>同期買進持有 0050</span>
+          <span><span class="swatch" style="background:rgb(180, 83, 9);"></span>近 2 年嚴格盲測分界</span>
+        </div>
+        <div style="width:100%;overflow:hidden;">
+          <svg id="svg_bt_equity" width="100%" height="230" viewBox="0 0 960 230" preserveAspectRatio="none" role="img" aria-label="5 年歷史資金淨值曲線"></svg>
+          <svg id="svg_bt_dd" width="100%" height="84" viewBox="0 0 960 84" preserveAspectRatio="none" role="img" aria-label="5 年歷史回撤水下圖" style="margin-top:4px;"></svg>
+        </div>
+
+        <h3 class="section-title" style="margin:18px 0 10px;font-size:15px;">同 56 檔池・五策略 × 0050 正面成績單（T+1 開盤成交・營收次月 11 日生效）</h3>
+        <div class="table-wrap">
+          <table class="clean-table">
+            <thead>
+              <tr>
+                <th>策略 / 基準</th>
+                <th>5 年總報酬</th>
+                <th>前 3 年觀察</th>
+                <th>近 2 年盲測</th>
+                <th>盲測勝率 / PF</th>
+                <th>最大回撤</th>
+                <th>夏普 / 結論</th>
+              </tr>
+            </thead>
+            <tbody id="grd_bt_compare_tbody"></tbody>
+          </table>
+        </div>
+        <p class="site-meta" style="margin:10px 0 0;" id="lbl_bt_note">
+          嚴守 6 道防作弊護欄：T 日訊號次日開盤進場、6 折手續費＋0.3% 證交稅＋雙邊 0.1% 滑價、漲跌停鎖死限制、月營收延遲至次月 11 日生效；本池採用現行 56 檔標的具一定存活者偏差，僅作歷史實證參考。
+        </p>
       </div>
 
       <!-- Tab 3: Append-Only Ledger, Skipped Orders, 0050 Log & Self-Diagnosis -->
@@ -744,7 +815,10 @@
 
   <script>
     window.__STANDALONE_DATA__ = __STANDALONE_JSON__;
+    window.__STANDALONE_BACKTEST__ = __STANDALONE_BACKTEST_JSON__;
     let DATA = null;
+    let BACKTEST = null;
+    let BT_STRAT = "fusion_rev_xiaoge";
     let RADAR_FILTER = "ALL";
 
     function escHtml(v) {
@@ -1055,7 +1129,7 @@
     function renderRadar(filterText = "") {
       const allRadar = DATA.latest_radar || [];
       const tabRadar = document.getElementById("lbl_tab_radar");
-      if (tabRadar) tabRadar.textContent = `${allRadar.length} 檔新聞雷達`;
+      if (tabRadar) tabRadar.textContent = `${allRadar.length} 檔新聞與四季雷達`;
 
       const heldSet = new Set(((DATA.ai_account && DATA.ai_account.positions) || []).map(p => p.code));
       const q = filterText.trim().toLowerCase();
@@ -1100,9 +1174,21 @@
             ).join("") + `</ul>`
           : "";
 
+        const seasonShort = s.season_short ? `小哥【${s.season_short}】` : "";
+        const seasonCls = s.season_code === "SUMMER" ? "up" : (s.season_code === "WINTER" ? "down" : (s.season_code === "AUTUMN" ? "st-warn" : "st-info"));
+        const xgParts = [];
+        if (s.bb_pos != null) xgParts.push(`布林 ${Number(s.bb_pos).toFixed(2)}${s.bb_first_ignite ? "(首亮)" : ""}`);
+        if (s.ma20_slope_pct != null) xgParts.push(`斜率 ${Number(s.ma20_slope_pct) >= 0 ? "+" : ""}${Number(s.ma20_slope_pct).toFixed(1)}%`);
+        const xgWarn = [];
+        if (s.price_chip_div) xgWarn.push("價籌背離紅燈");
+        if (s.daytrade_dump_risk) xgWarn.push("疑似隔日沖爆量");
+        const xgLine = (seasonShort || xgParts.length)
+          ? `<div class="site-meta num"><span class="${seasonCls}" style="font-weight:700;">${escHtml(seasonShort)}</span> ${escHtml(xgParts.join("｜"))}${xgWarn.length ? `｜<span class="st-danger" style="font-weight:700;">${escHtml(xgWarn.join("・"))}</span>` : ""}</div>`
+          : "";
+
         return `
           <tr>
-            <td><strong>${escHtml(s.code)} ${escHtml(s.name)}</strong><div class="site-meta">${escHtml(s.sector || "")}${heldSet.has(s.code) ? "｜持股中" : ""}</div></td>
+            <td><strong>${escHtml(s.code)} ${escHtml(s.name)}</strong><div class="site-meta">${escHtml(s.sector || "")}${heldSet.has(s.code) ? "｜持股中" : ""}</div>${xgLine}</td>
             <td class="num" style="white-space:nowrap;"><strong>${s.raw_close ?? "-"}</strong><div class="${pctClass(s.change_pct)}">${s.change_pct != null ? fmtPct(s.change_pct) : "-"}</div></td>
             <td><span class="${cls}" style="font-weight:700;"><span class="dot ${dot}" style="margin-right:5px;"></span>${escHtml(lbl)}</span><div class="site-meta num">季線乖離 ${s.bias60_pct != null ? (s.bias60_pct >= 0 ? "+" : "") + s.bias60_pct.toFixed(1) + "%" : "缺失"}</div>${flagDetails}</td>
             <td><span class="${nCls}" style="font-weight:600;">${escHtml(news.mood_label || "-")}</span>${newsDetails}</td>
@@ -1208,9 +1294,142 @@
         `<strong>排雷底線（個股 6 條／ETF 3 條全過才准買）</strong>：① 站上 60MA 季線不接落刀、② 季線正乖離 ≤ +15% 防追高、③ 20 日均成交額 ≥ 3,000 萬；個股另檢 ④ 本業營業利益為正、⑤ 營業現金流未連 3 季為負、⑥ 月營收未連 3 月年減且單月未暴跌 ≤ -30%；並須站上 20MA 月線。`,
         `<strong>新聞實體消歧與降權避雷</strong>：透過 Google News 繁體中文 RSS 過濾匿名論壇、日期撞號與大盤背景詞誤殺；近 48 小時核彈級重大利空一票否決，新聞源異常時啟動分級 Fail-Closed（暫緩新倉、既有停損照常）；新聞排序權重上限壓低至 ±3 分並搭配三大法人 5 日賣超扣分。`,
         `<strong>保命進化包 v2.0（雙軌滯後解鎖）</strong>：① 隔日開盤跳空漲逾 +${r.max_gap_up_open_pct || 3.5}% 或重挫低於 ${r.max_gap_down_open_pct || -3.5}% 一律放棄買進（不追高也不接爆雷刀）；② 同產業最多持 ${r.sector_cap || 1} 檔；③ 大盤 0050 跌破季線時降為單檔 ${r.defensive_single_alloc_pct || 10}%／最多 ${r.defensive_max_positions || 3} 檔；④ 連賠 ${r.loss_streak_breaker || 3} 筆（冷靜 ${r.loss_streak_cooldown_days || 10} 交易日或贏 1 筆解鎖）或淨值回撤達 ${r.drawdown_breaker_pct || -8}% 啟動熔斷（單筆風險 ${r.breaker_single_risk_pct || 1}%），待回撤收斂過 ${r.drawdown_recovery_pct || -4}% 或滿 ${r.drawdown_cooldown_days || 20} 日且 0050 站回月線後，先升回中階緩衝（${r.recovery_single_alloc_pct || 15}%／${r.recovery_max_positions || 4} 檔／風險 ${r.recovery_single_risk_pct || 1.5}%）。`,
+        `<strong>v3.0 權證小哥籌碼 × 營收成長融合護甲（5 年 56 檔盲測實證）</strong>：① 買進排序優先加權「月營收年增 ≥ +10%＋20 日布林上軌首根亮燈＋平緩月線斜率（0%～+4.5%）＋小哥夏天多頭＋外資投信共振買超」，斜率過陡（>+5.5%）反扣分防追末升段；② 凡觸發「高檔價籌背離（股價創高但三大法人近 5 日大賣超）」、「疑似隔日沖爆量漲停（漲逾 8.5% 且量比 ≥ 2.2 倍）」、「小哥冬天空頭」或「年線乖離 > +75%」一律阻擋追買；③ 已持股獲利 ≥ +3% 且高檔出現價籌背離時，次日開盤自動鎖盈保命出場。`,
         `<strong>部位紀律與統計健檢門檻</strong>：正常模式最多 ${r.max_positions || 5} 檔、單檔上限 ${r.max_single_alloc_pct || 20}%、單筆風險 ≤ ${r.max_single_risk_pct || 2}%；帳面獲利達 +8% 以上自動啟動移動停利（只上不下）；完結交易滿 ${r.diagnosis_min_trades || 20} 筆始作正式敗因統計診斷（${r.diagnosis_early_trades || 10}～${(r.diagnosis_min_trades || 20) - 1} 筆僅供早期參考）。`,
       ];
       document.getElementById("grd_rules_list").innerHTML = items.map(html => `<li>${html}</li>`).join("");
+    }
+
+    function renderBacktestTab() {
+      const metaEl = document.getElementById("lbl_bt_meta");
+      if (!BACKTEST || !BACKTEST.strategies) {
+        if (metaEl) metaEl.textContent = "尚無 5 年歷史回測實證檔（docs/backtest_summary.json）";
+        return;
+      }
+      const strat = BACKTEST.strategies[BT_STRAT] || BACKTEST.strategies[BACKTEST.default_strategy_id];
+      const bench = BACKTEST.benchmark_0050;
+      if (!strat || !bench) return;
+
+      document.querySelectorAll("#grd_bt_strats .filter-btn").forEach(b => {
+        b.setAttribute("aria-pressed", String(b.dataset.btStrat === strat.strategy_id));
+      });
+      metaEl.textContent = `${BACKTEST.start_date} ~ ${BACKTEST.end_date}｜同 ${BACKTEST.universe_count} 檔池｜起始 50 萬`;
+      document.getElementById("lbl_bt_subtitle").textContent = strat.subtitle || "";
+
+      const mf = strat.metrics_full, mo = strat.metrics_oos, bf = bench.full;
+      const retEl = document.getElementById("lbl_bt_ret");
+      retEl.textContent = fmtPct(mf.total_return_pct);
+      retEl.className = `score-val num ${pctClass(mf.total_return_pct)}`;
+      document.getElementById("lbl_bt_ret_sub").textContent =
+        `期末 ${fmtMoney(mf.final_equity)}｜0050 ${fmtPct(bf.total_return_pct)}`;
+
+      const oosEl = document.getElementById("lbl_bt_oos");
+      oosEl.textContent = fmtPct(mo.total_return_pct);
+      oosEl.className = `score-val num ${pctClass(mo.total_return_pct)}`;
+      document.getElementById("lbl_bt_oos_sub").textContent =
+        `勝率 ${Number(mo.win_rate_pct).toFixed(1)}%｜PF ${Number(mo.profit_factor).toFixed(2)}（${mo.trade_count} 筆）`;
+
+      document.getElementById("lbl_bt_dd").textContent = `${Number(mf.max_drawdown_pct).toFixed(2)}%`;
+      document.getElementById("lbl_bt_dd_sub").textContent =
+        `同期 0050 回撤 ${Number(bf.max_drawdown_pct).toFixed(2)}%`;
+
+      const vClean = String(strat.verdict_label || "").replace(/[✅⚠️❌]\s*/g, "");
+      const vDot = strat.verdict_code === "PASS" ? "dot-info" : (strat.verdict_code === "FAIL" ? "dot-danger" : "dot-warn");
+      document.getElementById("lbl_bt_verdict").innerHTML =
+        `<span class="dot ${vDot}" style="margin-right:6px;"></span>${escHtml(vClean)}`;
+      document.getElementById("lbl_bt_sharpe").textContent =
+        `夏普 ${Number(mf.sharpe).toFixed(2)}（0050 為 ${Number(bf.sharpe).toFixed(2)}）`;
+
+      // Render Dual SVG
+      const eqSvg = document.getElementById("svg_bt_equity");
+      const ddSvg = document.getElementById("svg_bt_dd");
+      const sc = strat.curve || [];
+      const bc = bench.curve || [];
+      if (sc.length >= 2) {
+        const bMap = new Map(bc.map(p => [p.d, p.e]));
+        const W = 960, H = 230, pL = 58, pR = 14, pT = 16, pB = 24;
+        const pW = W - pL - pR, pH = H - pT - pB;
+        const allV = [];
+        sc.forEach(p => { allV.push(p.e); if (bMap.has(p.d)) allV.push(bMap.get(p.d)); });
+        const minV = Math.min(...allV) * 0.96, maxV = Math.max(...allV) * 1.04;
+        const span = Math.max(maxV - minV, 1);
+        const xOf = i => pL + (i / (sc.length - 1)) * pW;
+        const yOf = v => pT + (1 - (v - minV) / span) * pH;
+        let oosIdx = sc.findIndex(p => p.d >= BACKTEST.oos_split_date);
+        if (oosIdx < 0) oosIdx = Math.floor(sc.length * 0.6);
+        const oosX = xOf(oosIdx);
+        let grids = "";
+        for (let k = 0; k <= 3; k++) {
+          const v = minV + (span * k) / 3;
+          const y = yOf(v).toFixed(1);
+          grids += `<line x1="${pL}" y1="${y}" x2="${W - pR}" y2="${y}" stroke="rgb(229,231,235)" stroke-width="1"/>`;
+          grids += `<text x="${pL - 6}" y="${(Number(y) + 4).toFixed(1)}" text-anchor="end" fill="rgb(107,114,128)" font-size="11" font-family="Consolas,monospace">${(v / 10000).toFixed(0)}萬</text>`;
+        }
+        let xLbls = "", lastX = -999;
+        const seenY = new Set();
+        sc.forEach((p, i) => {
+          const yr = p.d.slice(0, 4);
+          if (!seenY.has(yr)) {
+            seenY.add(yr);
+            const x = xOf(i);
+            if (x - lastX >= 52) {
+              xLbls += `<text x="${x.toFixed(1)}" y="${H - 6}" fill="rgb(107,114,128)" font-size="11" font-family="Consolas,monospace">${yr}</text>`;
+              lastX = x;
+            }
+          }
+        });
+        const sPts = sc.map((p, i) => `${xOf(i).toFixed(1)},${yOf(p.e).toFixed(1)}`).join(" ");
+        const bPts = sc.map((p, i) => bMap.has(p.d) ? `${xOf(i).toFixed(1)},${yOf(bMap.get(p.d)).toFixed(1)}` : null).filter(Boolean).join(" ");
+        eqSvg.innerHTML =
+          `<rect x="${oosX.toFixed(1)}" y="${pT}" width="${(W - pR - oosX).toFixed(1)}" height="${pH}" fill="rgb(248,250,252)"/>` +
+          grids +
+          `<line x1="${oosX.toFixed(1)}" y1="${pT}" x2="${oosX.toFixed(1)}" y2="${pT + pH}" stroke="rgb(180,83,9)" stroke-dasharray="4 4" stroke-width="1.4"/>` +
+          `<text x="${(oosX + 6).toFixed(1)}" y="${pT + 13}" fill="rgb(180,83,9)" font-size="11" font-weight="600">近 2 年嚴格盲測區</text>` +
+          (bPts ? `<polyline fill="none" stroke="rgb(148,163,184)" stroke-width="1.8" points="${bPts}"/>` : "") +
+          `<polyline fill="none" stroke="rgb(37,99,235)" stroke-width="2.2" points="${sPts}"/>` +
+          xLbls;
+
+        const dH = 84, dT = 6, dB = 14, dPH = dH - dT - dB;
+        const minDD = Math.min(-5, Math.min(...sc.map(p => p.dd)) * 1.15);
+        const yDD = v => dT + (v / minDD) * dPH;
+        const ddLine = sc.map((p, i) => `${xOf(i).toFixed(1)},${yDD(p.dd).toFixed(1)}`).join(" ");
+        const ddArea = `${pL},${dT} ${ddLine} ${W - pR},${dT}`;
+        ddSvg.innerHTML =
+          `<line x1="${pL}" y1="${dT}" x2="${W - pR}" y2="${dT}" stroke="rgb(209,213,219)" stroke-width="1"/>` +
+          `<text x="${pL - 6}" y="${dT + 4}" text-anchor="end" fill="rgb(107,114,128)" font-size="10.5" font-family="Consolas,monospace">0%</text>` +
+          `<text x="${pL - 6}" y="${(dT + dPH + 3).toFixed(1)}" text-anchor="end" fill="rgb(15,138,95)" font-size="10.5" font-family="Consolas,monospace">${minDD.toFixed(0)}%</text>` +
+          `<polygon fill="rgb(220,252,231)" points="${ddArea}"/>` +
+          `<polyline fill="none" stroke="rgb(15,138,95)" stroke-width="1.5" points="${ddLine}"/>` +
+          `<line x1="${oosX.toFixed(1)}" y1="${dT}" x2="${oosX.toFixed(1)}" y2="${dT + dPH}" stroke="rgb(180,83,9)" stroke-dasharray="4 4" stroke-width="1.2"/>`;
+      }
+
+      const tbody = document.getElementById("grd_bt_compare_tbody");
+      const rows = Object.keys(BACKTEST.strategies).map(k => {
+        const s = BACKTEST.strategies[k];
+        const f = s.metrics_full, iM = s.metrics_is, oM = s.metrics_oos;
+        const vC = String(s.verdict_label || "").replace(/[✅⚠️❌]\s*/g, "");
+        const dotC = s.verdict_code === "PASS" ? "dot-info" : (s.verdict_code === "FAIL" ? "dot-danger" : "dot-warn");
+        const activeStyle = k === strat.strategy_id ? ' style="background:rgb(239,246,255);"' : "";
+        return `<tr${activeStyle}>
+          <td><strong>${escHtml(s.short_name)}</strong></td>
+          <td class="num ${pctClass(f.total_return_pct)}"><strong>${fmtPct(f.total_return_pct)}</strong></td>
+          <td class="num ${pctClass(iM.total_return_pct)}">${fmtPct(iM.total_return_pct)}</td>
+          <td class="num ${pctClass(oM.total_return_pct)}"><strong>${fmtPct(oM.total_return_pct)}</strong></td>
+          <td class="num">${Number(oM.win_rate_pct).toFixed(1)}% / ${Number(oM.profit_factor).toFixed(2)} (${oM.trade_count}筆)</td>
+          <td class="num down">${Number(f.max_drawdown_pct).toFixed(2)}%</td>
+          <td class="num"><span class="dot ${dotC}" style="margin-right:5px;"></span>${Number(f.sharpe).toFixed(2)}｜${escHtml(vC)}</td>
+        </tr>`;
+      });
+      rows.push(`<tr style="background:rgb(248,250,252);">
+        <td><strong>基準 0050 買進持有</strong></td>
+        <td class="num ${pctClass(bf.total_return_pct)}"><strong>${fmtPct(bf.total_return_pct)}</strong></td>
+        <td class="num ${pctClass(bench.is.total_return_pct)}">${fmtPct(bench.is.total_return_pct)}</td>
+        <td class="num ${pctClass(bench.oos.total_return_pct)}"><strong>${fmtPct(bench.oos.total_return_pct)}</strong></td>
+        <td class="num muted">-</td>
+        <td class="num down">${Number(bf.max_drawdown_pct).toFixed(2)}%</td>
+        <td class="num muted">${Number(bf.sharpe).toFixed(2)}｜大盤對照組</td>
+      </tr>`);
+      tbody.innerHTML = rows.join("");
     }
 
     function bindEvents() {
@@ -1218,14 +1437,25 @@
         const activate = () => {
           const target = a.dataset.tab;
           document.querySelectorAll(".tab-link").forEach(x => x.setAttribute("aria-selected", String(x.dataset.tab === target)));
-          ["overview", "radar", "ledger", "rules"].forEach(id => {
+          ["overview", "radar", "backtest", "ledger", "rules"].forEach(id => {
             document.getElementById(`tab_${id}`).hidden = id !== target;
           });
           if (target === "overview") drawEquityChart();
+          if (target === "backtest") renderBacktestTab();
         };
         a.addEventListener("click", e => { e.preventDefault(); activate(); });
         a.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(); } });
       });
+
+      const btGroup = document.getElementById("grd_bt_strats");
+      if (btGroup) {
+        btGroup.addEventListener("click", e => {
+          const btn = e.target.closest("[data-bt-strat]");
+          if (!btn) return;
+          BT_STRAT = btn.dataset.btStrat;
+          renderBacktestTab();
+        });
+      }
 
       const searchEl = document.getElementById("txt_radar_search");
       searchEl.addEventListener("input", e => renderRadar(e.target.value));
@@ -1289,6 +1519,27 @@
       return best;
     }
 
+    async function loadBacktestJson() {
+      if (window.__STANDALONE_BACKTEST__) return window.__STANDALONE_BACKTEST__;
+      const hostMatch = (window.location.hostname || "").match(/^([a-z0-9-]+)\.github\.io$/i);
+      const pathSeg = (window.location.pathname || "/").split("/").filter(Boolean)[0] || "";
+      const fetches = [
+        fetch(`./backtest_summary.json?t=${Math.floor(Date.now() / 60000)}`, { cache: "no-store" })
+          .then(r => (r.ok ? r.json() : null))
+          .catch(() => null),
+      ];
+      if (hostMatch && pathSeg) {
+        const rawUrl = `https://raw.githubusercontent.com/${hostMatch[1]}/${pathSeg}/main/docs/backtest_summary.json?t=${Math.floor(Date.now() / 60000)}`;
+        fetches.push(
+          fetch(rawUrl, { cache: "no-store" })
+            .then(r => (r.ok ? r.json() : null))
+            .catch(() => null)
+        );
+      }
+      const results = await Promise.all(fetches);
+      return results.find(x => x && x.strategies) || null;
+    }
+
     async function boot() {
       bindEvents();
       try {
@@ -1297,11 +1548,14 @@
         } else {
           DATA = await loadDashboardJson();
         }
+        BACKTEST = await loadBacktestJson();
+        if (BACKTEST && BACKTEST.default_strategy_id) BT_STRAT = BACKTEST.default_strategy_id;
         renderHealthBanner();
         renderScoreboard();
         renderPendingOrders();
         renderPositions();
         renderRadar();
+        renderBacktestTab();
         renderLedgerTables();
         renderRulesFromSSOT();
         drawEquityChart();

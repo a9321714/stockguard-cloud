@@ -403,17 +403,26 @@ def _get_cached_finmind(
 
 def compute_adjusted_scale_metrics(bars: list[dict[str, Any]]) -> dict[str, Any]:
     """
-    計算均線、乖離率，並將過去 14~20 日高低收縮放至「今日除權息後尺度」計算 ATR14 與 20 日高點，
-    徹底消除除息缺口灌水 ATR14 或殘留除息前高價扭曲移動停利線的問題（FIX-04）。
+    計算均線、乖離率、小哥布林通道／月線斜率／年線乖離／量比，並將過去 14~20 日高低收縮放至「今日除權息後尺度」
+    計算 ATR14 與 20 日高點，徹底消除除息缺口灌水 ATR14 或殘留除息前高價扭曲移動停利線的問題（FIX-04 + v3.0）。
     """
     res: dict[str, Any] = {
         "ma20": None,
         "ma60": None,
+        "ma240": None,
         "above_ma20": None,
         "bias60_pct": None,
+        "bias240_pct": None,
         "atr14_raw": None,
         "high_20d_raw": None,
         "avg_turnover_20d_twd": None,
+        "bb_pos": None,
+        "bb_first_ignite": False,
+        "ma20_slope_pct": None,
+        "vol_ratio_20": None,
+        "near_10d_high": False,
+        "is_black_heavy": False,
+        "ret_20d_pct": None,
     }
     if not bars:
         return res
@@ -423,11 +432,58 @@ def compute_adjusted_scale_metrics(bars: list[dict[str, Any]]) -> dict[str, Any]
         if bars[-1]["raw_close"] > 0
         else 1.0
     )
+    adj_c = [float(b["adj_close"]) for b in bars]
+
+    if len(bars) >= 10:
+        high_10 = max(adj_c[-10:])
+        if high_10 > 0:
+            res["near_10d_high"] = bool(adj_c[-1] >= high_10 * 0.97)
 
     if len(bars) >= 20:
         turnovers = [b["raw_close"] * b["volume"] for b in bars[-20:] if b["volume"] > 0]
         if turnovers:
             res["avg_turnover_20d_twd"] = round(sum(turnovers) / len(turnovers))
+
+        vols20 = [float(b.get("volume") or 0) for b in bars[-20:]]
+        avg_v20 = sum(vols20) / 20.0
+        if avg_v20 > 0:
+            vr = round(vols20[-1] / avg_v20, 2)
+            res["vol_ratio_20"] = vr
+            res["is_black_heavy"] = bool(bars[-1]["raw_close"] < bars[-1]["raw_open"] and vr >= 1.5)
+
+        if len(adj_c) >= 21 and adj_c[-21] > 0:
+            res["ret_20d_pct"] = round((adj_c[-1] / adj_c[-21] - 1.0) * 100.0, 2)
+
+        # 20 日布林通道位階與首根亮燈偵測（純 Python 標準庫）
+        def _bb_pos_at(end_idx: int) -> float | None:
+            if end_idx < 19:
+                return None
+            w = adj_c[end_idx - 19 : end_idx + 1]
+            m = sum(w) / 20.0
+            var = sum((x - m) ** 2 for x in w) / 20.0
+            sd = math.sqrt(var)
+            if sd <= 1e-9:
+                return 0.5
+            up = m + 2.0 * sd
+            lo = m - 2.0 * sd
+            return (adj_c[end_idx] - lo) / (up - lo)
+
+        cur_bb = _bb_pos_at(len(adj_c) - 1)
+        if cur_bb is not None:
+            res["bb_pos"] = round(cur_bb, 2)
+            prev_above = 0
+            for k in (2, 3, 4):
+                if len(adj_c) - k >= 19:
+                    pb = _bb_pos_at(len(adj_c) - k)
+                    if pb is not None and pb >= 0.92:
+                        prev_above += 1
+            res["bb_first_ignite"] = bool(cur_bb >= 0.90 and prev_above <= 1)
+
+        if len(adj_c) >= 25:
+            ma20_now = sum(adj_c[-20:]) / 20.0
+            ma20_prev5 = sum(adj_c[-25:-5]) / 20.0
+            if ma20_prev5 > 0:
+                res["ma20_slope_pct"] = round((ma20_now / ma20_prev5 - 1.0) * 100.0, 2)
 
         scaled_highs: list[float] = []
         for b in bars[-20:]:
@@ -448,7 +504,6 @@ def compute_adjusted_scale_metrics(bars: list[dict[str, Any]]) -> dict[str, Any]
             res["atr14_raw"] = round(sum(trs) / len(trs), 2)
 
     if len(bars) >= 60:
-        adj_c = [b["adj_close"] for b in bars]
         ma20 = round(sum(adj_c[-20:]) / 20.0, 2)
         ma60 = round(sum(adj_c[-60:]) / 60.0, 2)
         res["ma20"] = ma20
@@ -457,7 +512,41 @@ def compute_adjusted_scale_metrics(bars: list[dict[str, Any]]) -> dict[str, Any]
         if ma60 > 0:
             res["bias60_pct"] = round((adj_c[-1] - ma60) / ma60 * 100.0, 2)
 
+    if len(bars) >= 120:
+        long_w = adj_c[-240:] if len(adj_c) >= 240 else adj_c
+        ma240 = round(sum(long_w) / len(long_w), 2)
+        res["ma240"] = ma240
+        if ma240 > 0:
+            res["bias240_pct"] = round((adj_c[-1] - ma240) / ma240 * 100.0, 1)
+
     return res
+
+
+def classify_xiaoge_season(
+    *,
+    ma20: float | None,
+    ma60: float | None,
+    above_ma20: bool | None,
+    bias60_pct: float | None,
+    bias240_pct: float | None,
+    ma20_slope_pct: float | None,
+    price_chip_div: bool,
+    is_black_heavy: bool,
+) -> tuple[str, str, str]:
+    """權證小哥「四季投資法」狀態分類（純標準庫規則）。"""
+    if ma20 is None or ma60 is None or bias60_pct is None:
+        return "SPRING", "春", "春天・資料累積中"
+    if bias60_pct < 0 and ma20 < ma60:
+        return "WINTER", "冬", "冬天・空頭破線勿接刀"
+    if (
+        (bias60_pct >= 0 and above_ma20 is False)
+        or (price_chip_div and is_black_heavy)
+        or (bias240_pct is not None and bias240_pct > 55.0 and price_chip_div)
+    ):
+        return "AUTUMN", "秋", "秋天・高檔轉弱警戒"
+    if above_ma20 is True and ma20 >= ma60 and (ma20_slope_pct is None or ma20_slope_pct >= -0.3):
+        return "SUMMER", "夏", "夏天・多頭主升"
+    return "SPRING", "春", "春天・低基期築底轉強"
 
 
 def analyze_stock(
@@ -537,14 +626,55 @@ def analyze_stock(
         fin_insti = fetch_finmind("TaiwanStockInstitutionalInvestorsBuySell", code, (today - dt.timedelta(days=25)).isoformat())
 
     insti_5d_lots = None
+    insti_3d_lots = None
+    foreign_5d_lots = None
+    trust_5d_lots = None
     if fin_insti:
         by_d: dict[str, float] = {}
+        by_f: dict[str, float] = {}
+        by_t: dict[str, float] = {}
         for r in fin_insti:
             d = str(r.get("date", ""))
-            by_d[d] = by_d.get(d, 0.0) + ((_to_float(r.get("buy")) or 0.0) - (_to_float(r.get("sell")) or 0.0))
+            net = (_to_float(r.get("buy")) or 0.0) - (_to_float(r.get("sell")) or 0.0)
+            by_d[d] = by_d.get(d, 0.0) + net
+            nm = str(r.get("name") or "")
+            if "Foreign" in nm:
+                by_f[d] = by_f.get(d, 0.0) + net
+            elif "Investment_Trust" in nm:
+                by_t[d] = by_t.get(d, 0.0) + net
         sd = sorted(by_d.keys())[-5:]
         if sd:
             insti_5d_lots = round(sum(by_d[d] for d in sd) / 1000.0)
+            insti_3d_lots = round(sum(by_d[d] for d in sd[-3:]) / 1000.0)
+            foreign_5d_lots = round(sum(by_f.get(d, 0.0) for d in sd) / 1000.0)
+            trust_5d_lots = round(sum(by_t.get(d, 0.0) for d in sd) / 1000.0)
+
+    # 權證小哥 v3.0 籌碼技術保護指標（價籌背離、疑似隔日沖、四季燈號）
+    bb_pos = metrics["bb_pos"]
+    bb_first_ignite = bool(metrics["bb_first_ignite"])
+    ma20_slope_pct = metrics["ma20_slope_pct"]
+    bias240_pct = metrics["bias240_pct"]
+    vol_ratio_20 = metrics["vol_ratio_20"]
+    near_high = bool(metrics["near_10d_high"]) or (bb_pos is not None and bb_pos >= 0.85)
+    price_chip_div = bool(
+        near_high
+        and insti_5d_lots is not None and insti_5d_lots < -500
+        and insti_3d_lots is not None and insti_3d_lots < -200
+    )
+    daytrade_dump_risk = bool(
+        change_pct is not None and change_pct >= 8.5
+        and vol_ratio_20 is not None and vol_ratio_20 >= 2.2
+    )
+    season_code, season_short, season_full = classify_xiaoge_season(
+        ma20=ma20,
+        ma60=ma60,
+        above_ma20=above_ma20,
+        bias60_pct=bias60_pct,
+        bias240_pct=bias240_pct,
+        ma20_slope_pct=ma20_slope_pct,
+        price_chip_div=price_chip_div,
+        is_black_heavy=bool(metrics["is_black_heavy"]),
+    )
 
     # 6 Fact-Based Swing Red Flags (Fail-Closed)
     flags: list[dict[str, str]] = []
@@ -690,7 +820,21 @@ def analyze_stock(
         "high_20d_raw": high_20d_raw,
         "avg_turnover_20d_twd": avg_turnover_20d_twd,
         "insti_5d_lots": insti_5d_lots,
+        "insti_3d_lots": insti_3d_lots,
+        "foreign_5d_lots": foreign_5d_lots,
+        "trust_5d_lots": trust_5d_lots,
         "latest_rev_yoy": latest_rev_yoy,
+        "bb_pos": bb_pos,
+        "bb_first_ignite": bb_first_ignite,
+        "ma20_slope_pct": ma20_slope_pct,
+        "bias240_pct": bias240_pct,
+        "vol_ratio_20": vol_ratio_20,
+        "ret_20d_pct": metrics["ret_20d_pct"],
+        "price_chip_div": price_chip_div,
+        "daytrade_dump_risk": daytrade_dump_risk,
+        "season_code": season_code,
+        "season_short": season_short,
+        "season_full": season_full,
         "overall_status": overall_status,
         "red_count": red_count,
         "unknown_count": unknown_count,
