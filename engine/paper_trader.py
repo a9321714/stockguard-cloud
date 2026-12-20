@@ -18,7 +18,8 @@ import datetime as dt
 import math
 from typing import Any
 
-SCHEMA_VERSION = "2.0.0"
+SCHEMA_VERSION = "3.0.0"
+STRATEGY_NAME_V3 = "穩健順勢 × 小哥籌碼營收派 v3.0"
 
 INITIAL_CAPITAL = 500_000.0
 MONTHLY_DEPOSIT = 20_000.0
@@ -167,7 +168,7 @@ def create_initial_ledger(
 
     return {
         "schema_version": SCHEMA_VERSION,
-        "strategy_name": "穩健順勢＋新聞避雷派 v2.0",
+        "strategy_name": STRATEGY_NAME_V3,
         "started_at": start_date,
         "last_trade_date": "",
         "rules": build_rules_snapshot(odd_lot_slippage_pct=odd_lot_slippage_pct),
@@ -218,7 +219,7 @@ def migrate_ledger(ledger: dict[str, Any]) -> dict[str, Any]:
     """確保舊版帳本無痛相容 v2.0 欄位契約。"""
     ledger.setdefault("schema_version", SCHEMA_VERSION)
     ledger["schema_version"] = SCHEMA_VERSION
-    ledger.setdefault("strategy_name", "穩健順勢＋新聞避雷派 v2.0")
+    ledger["strategy_name"] = STRATEGY_NAME_V3
     slip = float((ledger.get("rules") or {}).get("odd_lot_slippage_pct", ODD_LOT_SLIPPAGE_PCT * 100)) / 100.0
     ledger["rules"] = build_rules_snapshot(odd_lot_slippage_pct=slip)
     ledger.setdefault("dividends", [])
@@ -995,6 +996,10 @@ def _plan_next_day_orders(
         news = st.get("news") or {}
         if news.get("news_status") != "FETCH_FAILED" and news.get("hard_veto"):
             reasons.append(f"新聞轉空避雷（{news.get('mood_label', '')}）")
+        # v3.0 小哥價籌背離保命出場：獲利 >= +3% 且高檔法人近 5 日大幅倒貨
+        cur_close = float(st["raw_close"])
+        if st.get("price_chip_div") is True and pos["entry_price"] > 0 and cur_close >= pos["entry_price"] * 1.03:
+            reasons.append("小哥價籌背離鎖盈出場（高檔三大法人近 5 日明顯倒貨）")
 
         if reasons:
             selling_codes.add(pos["code"])
@@ -1047,17 +1052,39 @@ def _plan_next_day_orders(
             continue
         if news.get("hard_veto"):
             continue
+        # v3.0 小哥實戰避雷硬閘門（僅於明確觸發紅燈時擋下，相容無欄位舊測試）
+        if st.get("price_chip_div") is True:
+            continue
+        if st.get("daytrade_dump_risk") is True:
+            continue
+        if st.get("season_code") == "WINTER":
+            continue
+        if st.get("bias240_pct") is not None and float(st["bias240_pct"]) > 75.0:
+            continue
         close_p = float(st["raw_close"])
 
-        # Ranking v2.0 (FIX-05): news clamped to [-3, +3] * 1.0 + institutional sell penalty -2.0
+        # Ranking v3.0：融合 5 年盲測實證冠軍「策略 E（月營收成長 × 小哥布林初亮燈 × 平月線斜率）」
         raw_ns = float(news.get("score") or 0)
         news_score = max(-3.0, min(3.0, raw_ns)) * 1.0
         insti_lots = st.get("insti_5d_lots")
         insti_score = 2.0 if (insti_lots is not None and insti_lots > 0) else (-2.0 if (insti_lots is not None and insti_lots < 0) else 0.0)
         bias = float(st.get("bias60_pct") or 0.0)
         bias_score = max(0.0, 10.0 - abs(bias - 4.0)) * 0.5
-        rev_bonus = 1.5 if (st.get("latest_rev_yoy") or 0) > 5.0 else 0.0
-        rank_score = news_score + insti_score + bias_score + rev_bonus
+        rev_yoy = st.get("latest_rev_yoy")
+        rev_bonus = 2.5 if (rev_yoy is not None and float(rev_yoy) >= 10.0) else (1.0 if (rev_yoy is not None and float(rev_yoy) > 5.0) else 0.0)
+        xiaoge_bonus = 0.0
+        if st.get("bb_first_ignite") is True:
+            xiaoge_bonus += 2.0
+        slope = st.get("ma20_slope_pct")
+        if slope is not None:
+            sl = float(slope)
+            if 0.0 <= sl <= 4.5:
+                xiaoge_bonus += 1.5
+            elif sl > 5.5:
+                xiaoge_bonus -= 1.5
+        if st.get("season_code") == "SUMMER":
+            xiaoge_bonus += 1.5
+        rank_score = news_score + insti_score + bias_score + rev_bonus + xiaoge_bonus
         candidates.append((rank_score, st))
 
     candidates.sort(key=lambda x: (-x[0], x[1]["code"]))
@@ -1103,6 +1130,15 @@ def _plan_next_day_orders(
             why_parts.append(f"留意三大法人近 5 日賣超 {st['insti_5d_lots']:,} 張（排序已扣分）")
         if st.get("latest_rev_yoy") is not None:
             why_parts.append(f"最新月營收年增 {st['latest_rev_yoy']:+.1f}%")
+        xg_notes = []
+        if st.get("season_full"):
+            xg_notes.append(f"小哥{st['season_full']}")
+        if st.get("bb_first_ignite") is True:
+            xg_notes.append(f"布林首亮燈(位階{st.get('bb_pos')})")
+        if st.get("ma20_slope_pct") is not None:
+            xg_notes.append(f"月線斜率 {float(st['ma20_slope_pct']):+.1f}%")
+        if xg_notes:
+            why_parts.append("・".join(xg_notes))
 
         planned.append({
             "created_date": trade_date,

@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from engine.market_scanner import (
+    classify_xiaoge_season,
     compute_adjusted_scale_metrics,
     merge_bars_with_official,
     parse_roc_date,
@@ -473,6 +474,98 @@ class TestStockGuardCloudV2(unittest.TestCase):
         tpl = (ROOT / "web_src" / "template.html").read_text(encoding="utf-8")
         self.assertIn("https://raw.githubusercontent.com", tpl)
         self.assertIn("pickFresherPayload", tpl)
+        self.assertIn("backtest_summary.json", tpl)
+        self.assertIn('data-tab="backtest"', tpl)
+
+    # --- v3.0 Integration: Xiaoge Bollinger/Slope/Season + Revenue Fusion Guardrails ---
+    def test_v3_xiaoge_metrics_and_season_classification(self):
+        bars = []
+        p = 100.0
+        for i in range(130):
+            if i >= 115:
+                p *= 1.012
+            else:
+                p *= 1.0004
+            bars.append({
+                "date": f"2026-{(i // 28) + 1:02d}-{(i % 28) + 1:02d}",
+                "raw_open": round(p * 0.995, 2),
+                "raw_high": round(p * 1.01, 2),
+                "raw_low": round(p * 0.99, 2),
+                "raw_close": round(p, 2),
+                "adj_close": round(p, 2),
+                "volume": 25000 if i == 129 else 10000,
+            })
+        m = compute_adjusted_scale_metrics(bars)
+        self.assertIsNotNone(m["bb_pos"])
+        self.assertIsNotNone(m["ma20_slope_pct"])
+        self.assertIsNotNone(m["bias240_pct"])
+        self.assertGreater(m["vol_ratio_20"], 2.0)
+
+        s_code, s_short, _ = classify_xiaoge_season(
+            ma20=m["ma20"], ma60=m["ma60"], above_ma20=m["above_ma20"],
+            bias60_pct=m["bias60_pct"], bias240_pct=m["bias240_pct"],
+            ma20_slope_pct=m["ma20_slope_pct"], price_chip_div=False, is_black_heavy=False,
+        )
+        self.assertEqual(s_code, "SUMMER")
+        self.assertEqual(s_short, "夏")
+
+        w_code, _, _ = classify_xiaoge_season(
+            ma20=90.0, ma60=100.0, above_ma20=False,
+            bias60_pct=-8.0, bias240_pct=-10.0, ma20_slope_pct=-2.0,
+            price_chip_div=False, is_black_heavy=False,
+        )
+        self.assertEqual(w_code, "WINTER")
+
+    def test_v3_paper_trader_blocks_divergence_daytrade_and_prioritizes_fusion(self):
+        ledger = create_initial_ledger("2026-12-16")
+        s_div = _make_stock("2303", "聯電", open_p=50.0, high_p=52.0, low_p=49.5, close_p=51.0, trade_date="2026-12-16", sector="半導體")
+        s_div["price_chip_div"] = True  # 高檔價籌背離 -> 應直接擋買
+
+        s_dt = _make_stock("2317", "鴻海", open_p=200.0, high_p=218.0, low_p=199.0, close_p=218.0, change_pct=9.2, trade_date="2026-12-16", sector="AI伺服器")
+        s_dt["daytrade_dump_risk"] = True  # 疑似隔日沖爆量漲停 -> 應直接擋買
+
+        s_plain = _make_stock("2308", "台達電", open_p=400.0, high_p=405.0, low_p=398.0, close_p=402.0, trade_date="2026-12-16", sector="電子零組件")
+        s_plain["latest_rev_yoy"] = 3.0
+        s_plain["season_code"] = "SPRING"
+
+        s_fusion = _make_stock("2345", "智邦", open_p=600.0, high_p=620.0, low_p=598.0, close_p=618.0, trade_date="2026-12-16", sector="通信網路")
+        s_fusion["latest_rev_yoy"] = 28.5
+        s_fusion["bb_pos"] = 0.94
+        s_fusion["bb_first_ignite"] = True
+        s_fusion["ma20_slope_pct"] = 1.8
+        s_fusion["season_code"] = "SUMMER"
+        s_fusion["season_full"] = "夏天・多頭主升"
+
+        step_trading_day(ledger, {
+            "trade_date": "2026-12-16", "scanned_at": "2026-12-16 16:35",
+            "benchmark": {"trade_date": "2026-12-16", "raw_open": 100.0, "raw_close": 100.0, "bias60_pct": 5.0, "above_ma20": True},
+            "stocks": [s_div, s_dt, s_plain, s_fusion],
+        })
+        planned = ledger["ai_account"]["pending_orders"]
+        codes = [o["code"] for o in planned]
+        self.assertNotIn("2303", codes)
+        self.assertNotIn("2317", codes)
+        self.assertEqual(codes[0], "2345")  # 策略 E 融合滿分應排第 1 順位
+        self.assertIn("布林首亮燈", planned[0]["reason"])
+
+        # Day 2 買進 2345，Day 3 漲超過 +5% 但出現高檔價籌背離 -> 觸發保命出場！
+        step_trading_day(ledger, {
+            "trade_date": "2026-12-17", "scanned_at": "2026-12-17 16:35",
+            "benchmark": {"trade_date": "2026-12-17", "raw_open": 100.0, "raw_close": 100.0, "bias60_pct": 5.0, "above_ma20": True},
+            "stocks": [_make_stock("2345", "智邦", open_p=620.0, high_p=630.0, low_p=615.0, close_p=625.0, trade_date="2026-12-17", sector="通信網路")],
+        })
+        self.assertEqual(ledger["ai_account"]["positions"][0]["code"], "2345")
+
+        s_exit = _make_stock("2345", "智邦", open_p=655.0, high_p=665.0, low_p=650.0, close_p=660.0, trade_date="2026-12-18", sector="通信網路")
+        s_exit["price_chip_div"] = True
+        step_trading_day(ledger, {
+            "trade_date": "2026-12-18", "scanned_at": "2026-12-18 16:35",
+            "benchmark": {"trade_date": "2026-12-18", "raw_open": 100.0, "raw_close": 100.0, "bias60_pct": 5.0, "above_ma20": True},
+            "stocks": [s_exit],
+        })
+        sell_orders = [o for o in ledger["ai_account"]["pending_orders"] if o["action"] == "SELL"]
+        self.assertEqual(len(sell_orders), 1)
+        self.assertIn("小哥價籌背離", sell_orders[0]["reason"])
 
 
 if __name__ == "__main__":
