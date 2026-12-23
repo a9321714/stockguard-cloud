@@ -1,10 +1,10 @@
 {
-  "target_trade_date": "2026-12-21",
+  "target_trade_date": "2026-12-22",
   "ledger": {
     "schema_version": "3.0.0",
     "strategy_name": "穩健順勢 × 小哥籌碼營收派 v3.0",
     "started_at": "2026-12-15",
-    "last_trade_date": "2026-12-18",
+    "last_trade_date": "2026-12-21",
     "rules": {
       "initial_capital": 500000,
       "monthly_deposit": 20000,
@@ -38,9 +38,9 @@
       "2026-12"
     ],
     "ai_account": {
-      "cash": 447698.89,
+      "cash": 399394.61,
       "total_invested": 500000.0,
-      "nav": 0.995448,
+      "nav": 0.991639,
       "units": 500000.0,
       "realized_pnl": -2687.51,
       "realized_dividends": 0.0,
@@ -62,57 +62,79 @@
           "trailing_active": false,
           "buy_reason": "6 條波段排雷全過（站上季線 +8.1%、站上月線）；新聞偏利多（利多 3 則／利空 0 則）；三大法人近 5 日買超 +15,424 張；最新月營收年增 +8.8%",
           "news_summary": "新聞偏利多（利多 3 則／利空 0 則）"
-        }
-      ],
-      "pending_orders": [
+        },
         {
-          "created_date": "2026-12-18",
-          "action": "BUY",
           "code": "3491",
           "name": "昇達科",
           "sector": "通信網路",
           "asset_class": "TW_GENERAL_STOCK",
-          "est_price": 1640.0,
-          "est_shares": 30,
-          "budget_twd": 49772.39,
-          "est_amount": 49298,
-          "stop_price": 1403.75,
-          "est_risk_pct": 1.44,
-          "reason": "6 條波段排雷全過（站上季線 +13.8%、站上月線）；新聞中性（利多 0 則／利空 0 則）；三大法人近 5 日買超 +67 張；最新月營收年增 +21.8%",
-          "news_summary": "新聞中性（利多 0 則／利空 0 則）",
+          "entry_date": "2026-12-21",
+          "entry_price": 1663.32,
+          "shares": 29,
+          "total_cost": 48304.28,
+          "stop_price": 1433.5,
+          "initial_stop": 1433.5,
+          "highest_close": 1600.0,
+          "last_close": 1600.0,
+          "quote_stale": false,
+          "trailing_active": false,
+          "buy_reason": "6 條波段排雷全過（站上季線 +13.8%、站上月線）；新聞中性（利多 0 則／利空 0 則）；三大法人近 5 日買超 +67 張；最新月營收年增 +21.8%",
+          "news_summary": "新聞中性（利多 0 則／利空 0 則）"
+        }
+      ],
+      "pending_orders": [
+        {
+          "created_date": "2026-12-21",
+          "action": "BUY",
+          "code": "2603",
+          "name": "長榮",
+          "sector": "航運業",
+          "asset_class": "TW_GENERAL_STOCK",
+          "est_price": 262.0,
+          "est_shares": 188,
+          "budget_twd": 49581.96,
+          "est_amount": 49354,
+          "stop_price": 246.28,
+          "est_risk_pct": 0.62,
+          "reason": "6 條波段排雷全過（站上季線 +3.3%、站上月線）；新聞偏利多（利多 2 則／利空 0 則）；三大法人近 5 日買超 +2,816 張；最新月營收年增 +83.6%；小哥夏天・多頭主升・月線斜率 +0.5%",
+          "news_summary": "新聞偏利多（利多 2 則／利空 0 則）",
           "news_items": [
             {
-              "date": "2026-12-15",
-              "title": "2026 低軌衛星概念股有哪些？美國鬆綁太空法、SpaceX 獲准發射百萬顆衛星，穩懋、敬鵬、昇達科等台灣供應鏈與龍頭一次看懂｜豐雲學堂2026 年 12 月",
-              "source": "永豐金證券",
-              "link": "https://news.google.com/rss/articles/CBMiuwVBVV95cUxQTmY1VXhXUlRlSk1FeWI5bDBteHV0SWtudFk4cHBSSkFrVEZ1VWYzOXpBRGJnSENpeXJtOVpfS1hnLTY3RVIzXzVHRkhtUkJNYjJ3cjRmOEluelFhZmU4eDlybXBrSTNqTXlFYlpaM0t5WHBmTFFrVkZoLWp5MHVpQUZCa2FIdmJRN3U2WkFkb3NEZnBEd2FoeE5LYlVQSmtVeFpXS0JydzdmbDBRbHlCeGRBMElOOUlvNk1VVlhUb2dDNjZVYXRadXNZVGRxRnBoeExJUVJJVlZFS0U1WE1iUUx4NjV3ZXZTOGc2WDdJOFZFUE1QZE04V0U2blV3OE9ubVh5U19TU0hXcjRxYzhpbkcwYk9xaTBLeGRoQ2J3anlTaWN4VktIWWVQWl95VmpETG84YzVqQzR3OXRFU0t4QnE5LTFtLXA3a3NVNkoxM2daNG5CU3RDTTZTaWJlZjFrbXU4T3RGT3JEeW9sNGxsUmg4VGJBTUJrV0RKekZWdkVlSG5GS1Z4a1Mya3hrcmtyWEwyOUpFRHctckdTR3BwQnR6b1JZTUhWUmtrNDlzbU44c1lESEFUcXhManNtZjlLQ1cwWGswS2hWLV9pZG5YTWJ4SWtXS0FGMUxUc0RSOXFuSXJSZ0lNb20wVmtlem1ITHIwMXlfTk43RWdKMTBzR3lvR05DTGN5clU5SzJ1U19pWlFwd2hMUHVGN09FSEVYTTBFOHRGRzZMNXRTRDF3ZENkNGhnRlBYYmVnVGxmUzE3OVR0WlhNWTg5LW05NlYyMnpDelJRY0pZaTBkSEd3LXh6MnphY0RwTlMxbV9ndktDRjQtTVQxUjVrX1F1RWFkcFgxN3I2R2M4QUdwX3VOTkxnMHB5TmZJaW9FaklIT3lJcGdHSGMyN25PUTZlRVg4LUV0R3RvaWs5bkE?oc=5",
-              "sentiment": "NEUTRAL",
-              "label": "中性",
-              "hits": [],
-              "has_nuclear": false,
-              "is_recent_48h": false
-            },
-            {
-              "date": "2026-12-15",
-              "title": "低軌衛星持續下探！「這檔指標」亮綠燈、華通續挫近9% 昇達科、啟碁卻逆風漲逾3%",
-              "source": "Yahoo股市",
-              "link": "https://news.google.com/rss/articles/CBMi9gJBVV95cUxPTEZqQktVWGxJYWNTZVFwT0pyWUdueFh1cVpFQjQ5M2x1S01PSTBObGUxTzk3ZFgwYXJTVmdJTXVRRzhuaHMtNlpxNk96UktDQXZZeVlKelB5c0haaS0tN3UzVGdzZmNFaFJEdHZ3QkZ6Z1h1c09sVWd2RllRNk5RaVdwaEdlRndvWDB5SFBKVUNtLWUxTFFrWllOSDUwT0dJQWhISVc0SmlwbTRHZURvNTF6MU5LMXVfMHVRQjMxOWU0LVVDNFpjMzdZR1ZNZTZCSTBRWEhFdFBHeHJHWE9EVGNDdmR6SFVkV09YRGdMc0pwQTFndnNxS0JVQXFHc3k2VGszcC1NUHB5UDdDellNT0xrclFRTVppcDFJQjlySjJTdDh4eFlGc0FVQWg5SWtWenhXVFRIaDhNR1FxWGRjUDJOaUhMWmk3RURyTDQwUG1oNjljc0ZhV1kyaHZfV3daRWJHRTFuNzRGQm5pc291WlVMM3NXdw?oc=5",
-              "sentiment": "NEUTRAL",
-              "label": "中性",
-              "hits": [],
-              "has_nuclear": false,
-              "is_recent_48h": false
-            },
-            {
-              "date": "2026-12-17",
-              "title": "美國太空法規大鬆綁 昇達科、華通、事欣科、啟碁高喊準備好了迎商機",
-              "source": "經濟日報",
-              "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE85cl9HSk5JMHRfWVV3Q1Q5cGdON2xTR3hpeEl6UDZ3cEdzekh0MnZHZW5sQWwzMTZtaVZmYlpERlJCT09JeFg5Z214TWI0QUd0MzRkU3BJUFNKUdIBX0FVX3lxTE9MWkRSS0pyNjlPQUo4Q1lxVmVMWUhUMVk1TU5ld3hkY3hiejVqUWR0NWlKOUVILTJFTlRLSDNkOXY4TVVBamVDbWRDcmlmaFJwM3ZsZUlTY1lRZlU4NlNB?oc=5",
-              "sentiment": "NEUTRAL",
-              "label": "中性",
-              "hits": [],
+              "date": "2026-12-21",
+              "title": "【即時新聞】長榮受惠運價指數連四漲！歐美長約價看升帶動股價漲逾4%",
+              "source": "CMoney投資網誌",
+              "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxOOGg1M05lNTRsY1hwUUtpZ2ZmQmYzcWppRHpzaVowS05hVVRIeFVLVm5UZkJYc1Zua21JeFdxWlNoVUpWRDhpeFNZNllhVlFhcnRQS19BXzJsdExBVHZ4dGM2RWZ0M0NwN1RXQnNBRE5QT0hLR2I2TlRnSmZSVjRHbFpsNHNKMkpfMUpFakNVdEM?oc=5",
+              "sentiment": "POSITIVE",
+              "label": "偏利多",
+              "hits": [
+                "受惠"
+              ],
               "has_nuclear": false,
               "is_recent_48h": true
+            },
+            {
+              "date": "2026-12-16",
+              "title": "豪砸49億元搶進台積電！國家隊護盤力挽狂瀾 旺宏、長榮全入補貨名單",
+              "source": "Yahoo股市",
+              "link": "https://news.google.com/rss/articles/CBMisgNBVV95cUxQS1R0dU85THRrYVoxM1VTZExNZ1NuRTY3eTZSNmVqRUpyb2ZVSElfeUZZQXBIV2NXZ0VGWjU1YlhLVWNfLTVlTnhMalRDZWh3eENIUGcxZlFlbmFZb0t0N2gyckxPVDFNc0FycU5aaHBWcDZNMDhnSDBKbEJVRUlMai1odWdQN29vRURpLUZvVkk5blFrdXdRTk1PTDFIeFF1NmY0OHpfcWN3R3lfRWNnZThEYktrWXBFMUFIMTh5a21ubFRjZDdoSXVrWHJJSXNKeFhRZ2VZNjhHaUNpRVV0NXMyTGwxZzg2dHNvQXVTV05fd1lTV3NZdDN4RmlIbndPMEJVVDNZRFJURF81WFg1X3hob1VLLVRlQ2xLQkhWTTBSSXhFVHF4T1lFN1RFZkdEb2hwOUt2RmFFajdzSHRiUmpjY3dMYmpWOUVoend5Wk1fbkFnd2YtVF9vRFhJUDFNZTlGMmpFeHg5SEZ0MHpkRU9LbExNYUpSMTNBNFJ2ZnV3Ulp5blFzV3pEaERlYWFpRG1fOUxlVmJ1OERhY0FhRk5NOTJNX1VBU2dBN0FLeWpfUQ?oc=5",
+              "sentiment": "NEUTRAL",
+              "label": "中性",
+              "hits": [],
+              "has_nuclear": false,
+              "is_recent_48h": false
+            },
+            {
+              "date": "2026-12-18",
+              "title": "長榮11月營收507.25億元年增83.57% 1—11月達4427.77億元",
+              "source": "鉅亨網",
+              "link": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE9Xd3BtcVZ6MTgzenZucW1jWlZaU0N2OVlzN3VWLUhIbmZaS0wzNVZuWloyczhTenhzOWl3V2NHTXNLeDFPRHQ2eUlkVmU3T0E?oc=5",
+              "sentiment": "POSITIVE",
+              "label": "偏利多",
+              "hits": [
+                "年增"
+              ],
+              "has_nuclear": false,
+              "is_recent_48h": false
             }
           ]
         }
@@ -214,13 +236,32 @@
           "pnl_pct": null,
           "stop_price": 160.59,
           "reason": "6 條波段排雷全過（站上季線 +8.1%、站上月線）；新聞偏利多（利多 3 則／利空 0 則）；三大法人近 5 日買超 +15,424 張；最新月營收年增 +8.8%（含零股 +0.2% 滑價，原開盤 170.5 元）"
+        },
+        {
+          "date": "2026-12-21",
+          "action": "BUY",
+          "code": "3491",
+          "name": "昇達科",
+          "asset_class": "TW_GENERAL_STOCK",
+          "shares": 29,
+          "raw_exec_price": 1660.0,
+          "price": 1663.32,
+          "slippage_applied": true,
+          "gross": 48236.28,
+          "fee": 68,
+          "tax": 0,
+          "net_amount": 48304.28,
+          "pnl": null,
+          "pnl_pct": null,
+          "stop_price": 1433.5,
+          "reason": "6 條波段排雷全過（站上季線 +13.8%、站上月線）；新聞中性（利多 0 則／利空 0 則）；三大法人近 5 日買超 +67 張；最新月營收年增 +21.8%（含零股 +0.2% 滑價，原開盤 1660.0 元）"
         }
       ]
     },
     "bench_0050": {
       "cash": 71.4,
       "total_invested": 500000.0,
-      "nav": 1.068623,
+      "nav": 1.10602,
       "units": 500000.0,
       "realized_dividends": 0.0,
       "shares": 5936,
@@ -239,7 +280,7 @@
           "total_cost": 499928.6
         }
       ],
-      "last_close": 90.0
+      "last_close": 93.15
     },
     "deposits": [
       {
@@ -323,9 +364,121 @@
         "bench_above_ma20": false,
         "cash": 447699,
         "positions_count": 1
+      },
+      {
+        "date": "2026-12-21",
+        "total_invested": 500000,
+        "ai_equity": 495820,
+        "ai_nav": 0.991639,
+        "ai_twr_pct": -0.84,
+        "ai_return_pct": -0.84,
+        "ai_simple_return_pct": -0.84,
+        "bench_equity": 553010,
+        "bench_nav": 1.10602,
+        "bench_twr_pct": 10.6,
+        "bench_return_pct": 10.6,
+        "bench_simple_return_pct": 10.6,
+        "alpha_pct": -11.44,
+        "bench_above_ma20": true,
+        "cash": 399395,
+        "positions_count": 2
       }
     ],
     "daily_reports": [
+      {
+        "date": "2026-12-21",
+        "headline": "【大盤季線下減速】明日開盤預計買進 2603 長榮（約 4.9 萬）。",
+        "regime_mode": "BEAR_DEFENSIVE",
+        "is_catchup": false,
+        "deposits": [],
+        "dividends": [],
+        "executed_trades": [
+          {
+            "date": "2026-12-21",
+            "action": "BUY",
+            "code": "3491",
+            "name": "昇達科",
+            "asset_class": "TW_GENERAL_STOCK",
+            "shares": 29,
+            "raw_exec_price": 1660.0,
+            "price": 1663.32,
+            "slippage_applied": true,
+            "gross": 48236.28,
+            "fee": 68,
+            "tax": 0,
+            "net_amount": 48304.28,
+            "pnl": null,
+            "pnl_pct": null,
+            "stop_price": 1433.5,
+            "reason": "6 條波段排雷全過（站上季線 +13.8%、站上月線）；新聞中性（利多 0 則／利空 0 則）；三大法人近 5 日買超 +67 張；最新月營收年增 +21.8%（含零股 +0.2% 滑價，原開盤 1660.0 元）"
+          }
+        ],
+        "skipped_orders": [],
+        "bench_events": [],
+        "planned_orders": [
+          {
+            "created_date": "2026-12-21",
+            "action": "BUY",
+            "code": "2603",
+            "name": "長榮",
+            "sector": "航運業",
+            "asset_class": "TW_GENERAL_STOCK",
+            "est_price": 262.0,
+            "est_shares": 188,
+            "budget_twd": 49581.96,
+            "est_amount": 49354,
+            "stop_price": 246.28,
+            "est_risk_pct": 0.62,
+            "reason": "6 條波段排雷全過（站上季線 +3.3%、站上月線）；新聞偏利多（利多 2 則／利空 0 則）；三大法人近 5 日買超 +2,816 張；最新月營收年增 +83.6%；小哥夏天・多頭主升・月線斜率 +0.5%",
+            "news_summary": "新聞偏利多（利多 2 則／利空 0 則）",
+            "news_items": [
+              {
+                "date": "2026-12-21",
+                "title": "【即時新聞】長榮受惠運價指數連四漲！歐美長約價看升帶動股價漲逾4%",
+                "source": "CMoney投資網誌",
+                "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxOOGg1M05lNTRsY1hwUUtpZ2ZmQmYzcWppRHpzaVowS05hVVRIeFVLVm5UZkJYc1Zua21JeFdxWlNoVUpWRDhpeFNZNllhVlFhcnRQS19BXzJsdExBVHZ4dGM2RWZ0M0NwN1RXQnNBRE5QT0hLR2I2TlRnSmZSVjRHbFpsNHNKMkpfMUpFakNVdEM?oc=5",
+                "sentiment": "POSITIVE",
+                "label": "偏利多",
+                "hits": [
+                  "受惠"
+                ],
+                "has_nuclear": false,
+                "is_recent_48h": true
+              },
+              {
+                "date": "2026-12-16",
+                "title": "豪砸49億元搶進台積電！國家隊護盤力挽狂瀾 旺宏、長榮全入補貨名單",
+                "source": "Yahoo股市",
+                "link": "https://news.google.com/rss/articles/CBMisgNBVV95cUxQS1R0dU85THRrYVoxM1VTZExNZ1NuRTY3eTZSNmVqRUpyb2ZVSElfeUZZQXBIV2NXZ0VGWjU1YlhLVWNfLTVlTnhMalRDZWh3eENIUGcxZlFlbmFZb0t0N2gyckxPVDFNc0FycU5aaHBWcDZNMDhnSDBKbEJVRUlMai1odWdQN29vRURpLUZvVkk5blFrdXdRTk1PTDFIeFF1NmY0OHpfcWN3R3lfRWNnZThEYktrWXBFMUFIMTh5a21ubFRjZDdoSXVrWHJJSXNKeFhRZ2VZNjhHaUNpRVV0NXMyTGwxZzg2dHNvQXVTV05fd1lTV3NZdDN4RmlIbndPMEJVVDNZRFJURF81WFg1X3hob1VLLVRlQ2xLQkhWTTBSSXhFVHF4T1lFN1RFZkdEb2hwOUt2RmFFajdzSHRiUmpjY3dMYmpWOUVoend5Wk1fbkFnd2YtVF9vRFhJUDFNZTlGMmpFeHg5SEZ0MHpkRU9LbExNYUpSMTNBNFJ2ZnV3Ulp5blFzV3pEaERlYWFpRG1fOUxlVmJ1OERhY0FhRk5NOTJNX1VBU2dBN0FLeWpfUQ?oc=5",
+                "sentiment": "NEUTRAL",
+                "label": "中性",
+                "hits": [],
+                "has_nuclear": false,
+                "is_recent_48h": false
+              },
+              {
+                "date": "2026-12-18",
+                "title": "長榮11月營收507.25億元年增83.57% 1—11月達4427.77億元",
+                "source": "鉅亨網",
+                "link": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE9Xd3BtcVZ6MTgzenZucW1jWlZaU0N2OVlzN3VWLUhIbmZaS0wzNVZuWloyczhTenhzOWl3V2NHTXNLeDFPRHQ2eUlkVmU3T0E?oc=5",
+                "sentiment": "POSITIVE",
+                "label": "偏利多",
+                "hits": [
+                  "年增"
+                ],
+                "has_nuclear": false,
+                "is_recent_48h": false
+              }
+            ]
+          }
+        ],
+        "ai_equity": 495820,
+        "ai_return_pct": -0.84,
+        "ai_simple_return_pct": -0.84,
+        "bench_equity": 553010,
+        "bench_return_pct": 10.6,
+        "pass_count": 9
+      },
       {
         "date": "2026-12-18",
         "headline": "【大盤季線下減速】明日開盤預計買進 3491 昇達科（約 4.9 萬）。",
@@ -755,20 +908,20 @@
     ],
     "risk_regime": {
       "mode": "BEAR_DEFENSIVE",
-      "label": "大盤 0050 在季線下（-10.9%）：自動減速保護，單檔上限 10%、最多 3 檔（風險 2.0%）",
+      "label": "大盤 0050 在季線下（-7.5%）：自動減速保護，單檔上限 10%、最多 3 檔（風險 2.0%）",
       "market_bear": true,
       "breaker_on": false,
       "recovery_buffer_on": false,
       "dd_state": "NORMAL",
       "loss_streak_locked": false,
-      "trading_days_since_loss": 0,
+      "trading_days_since_loss": 1,
       "dd_breaker_days": 0,
       "max_positions": 3,
       "single_alloc_pct": 0.1,
       "single_risk_pct": 0.02,
       "consecutive_losses": 2,
-      "current_drawdown_pct": -0.46,
-      "max_drawdown_pct": -0.53,
+      "current_drawdown_pct": -0.84,
+      "max_drawdown_pct": -0.84,
       "closed_trades": 2,
       "win_rate_pct": 0.0,
       "avg_win_twd": 0,
@@ -779,20 +932,20 @@
     "latest_benchmark": {
       "code": "0050",
       "name": "元大台灣50",
-      "close": 90.0,
-      "bias60_pct": -10.95,
-      "above_ma20": false,
-      "change_pct": 0.06,
+      "close": 93.15,
+      "bias60_pct": -7.55,
+      "above_ma20": true,
+      "change_pct": 3.5,
       "shares": 5936,
       "cash": 71,
-      "equity": 534311,
-      "nav": 1.068623,
-      "return_pct": 6.86,
-      "simple_return_pct": 6.86,
+      "equity": 553010,
+      "nav": 1.10602,
+      "return_pct": 10.6,
+      "simple_return_pct": 10.6,
       "realized_dividends": 0,
       "pending_buy_all": false
     },
     "rerun_audit": [],
-    "updated_at": "2026-12-18 18:54"
+    "updated_at": "2026-12-23 00:11"
   }
 }
