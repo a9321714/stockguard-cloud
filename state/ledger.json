@@ -2,7 +2,7 @@
   "schema_version": "3.0.0",
   "strategy_name": "穩健順勢 × 小哥籌碼營收派 v3.0",
   "started_at": "2026-12-15",
-  "last_trade_date": "2026-12-22",
+  "last_trade_date": "2026-12-24",
   "rules": {
     "initial_capital": 500000,
     "monthly_deposit": 20000,
@@ -38,7 +38,7 @@
   "ai_account": {
     "cash": 349920.81,
     "total_invested": 500000.0,
-    "nav": 0.992462,
+    "nav": 0.985622,
     "units": 500000.0,
     "realized_pnl": -2687.51,
     "realized_dividends": 0.0,
@@ -55,7 +55,7 @@
         "stop_price": 160.59,
         "initial_stop": 160.59,
         "highest_close": 172.5,
-        "last_close": 172.5,
+        "last_close": 170.0,
         "quote_stale": false,
         "trailing_active": false,
         "buy_reason": "6 條波段排雷全過（站上季線 +8.1%、站上月線）；新聞偏利多（利多 3 則／利空 0 則）；三大法人近 5 日買超 +15,424 張；最新月營收年增 +8.8%",
@@ -73,7 +73,7 @@
         "stop_price": 1433.5,
         "initial_stop": 1433.5,
         "highest_close": 1620.0,
-        "last_close": 1620.0,
+        "last_close": 1550.0,
         "quote_stale": false,
         "trailing_active": false,
         "buy_reason": "6 條波段排雷全過（站上季線 +13.8%、站上月線）；新聞中性（利多 0 則／利空 0 則）；三大法人近 5 日買超 +67 張；最新月營收年增 +21.8%",
@@ -91,14 +91,219 @@
         "stop_price": 244.42,
         "initial_stop": 244.42,
         "highest_close": 259.5,
-        "last_close": 259.5,
+        "last_close": 256.0,
         "quote_stale": false,
         "trailing_active": false,
         "buy_reason": "6 條波段排雷全過（站上季線 +3.3%、站上月線）；新聞偏利多（利多 2 則／利空 0 則）；三大法人近 5 日買超 +2,816 張；最新月營收年增 +83.6%；小哥夏天・多頭主升・月線斜率 +0.5%",
         "news_summary": "新聞偏利多（利多 2 則／利空 0 則）"
       }
     ],
-    "pending_orders": [],
+    "pending_orders": [
+      {
+        "created_date": "2026-12-24",
+        "action": "SELL",
+        "code": "3491",
+        "name": "昇達科",
+        "asset_class": "TW_GENERAL_STOCK",
+        "est_price": 1550.0,
+        "est_shares": 29,
+        "est_amount": 44950,
+        "stop_price": 1433.5,
+        "reason": "收盤跌破 20MA 月線轉弱",
+        "news_summary": "新聞中性（利多 0 則／利空 0 則）",
+        "news_items": [
+          {
+            "date": "2026-12-24",
+            "title": "低軌衛星續揚！「這千金股」飆漲停帶華通衝8%、昇達科攻6% 台光電、金像電、聯發科漲3%",
+            "source": "Yahoo股市",
+            "link": "https://news.google.com/rss/articles/CBMigwNBVV95cUxQUjZKY0R3eVI0Y2p0NjRhNUw5TURWeEthRnlvZC1zVGxjRUhSVFNNd1FqMmFpMExxTk5sSkZIX09kWEpqLWRUcHUwb2ZLZGptREpRRV9hYkYwX29jY29jUkFvaHBRdFZxcm5OeE96d0t0OHE3eG9wUDFvalNSckppcVpwaEJJN3JRRWppZWxMN0lnYmEzX19zRGZna2dVWTRfTDU3WDA4ZzgxR3oyMmFiZ3JhQTZCeTZwcmpXMDIwblgzVWFsb2xjVllfMTNsNUlSZFZRRmpoT21SN0c0Ry1CS1E5Q1c5UXR1ZThOS0ZrV0djZUJUU01UQTIzSXVlTGhVbEZORHlMVTlRQUJoeVVPUXhsM3gwRWxLTVg1OXFjZlVvcGNHcURtQkI5eWxNZ0dnTmR5blJsY2l2RUJNcTJGc1g1Qm94SlI0SVlZV21LQTFJNFhaaThCY0JJZFFjT1pJb2pXZm5fRFJYX3JPQU1lX21GR3hzVTVGdHA2TjVkWlFwb1E?oc=5",
+            "sentiment": "NEUTRAL",
+            "label": "中性",
+            "hits": [],
+            "has_nuclear": false,
+            "is_recent_48h": true
+          },
+          {
+            "date": "2026-12-23",
+            "title": "QKD 有望躍資安新寵兒 華通、昇達科是經濟部唯二點名廠商 後市俏",
+            "source": "經濟日報",
+            "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE1hTURNcllnY3NLdUZoZWpVcTFTMEdxeXFKX3g1V2ZqUW9RMXJPZWZhM1dGZHZpd3VPcGJUa2U1ZzFnRlY3dUNoNF94OXhPMF9vT0lkdXRfMjUyZ9IBX0FVX3lxTE9nS1BUa28yR0ZrWVZuTEpUQnltQzBYaVBVVngzMGh5QXBXanBLWmtPS3BnT2o0UzRBT2N4eFZGalM3Y1VPUzNGQkZaUlpOdXQxUTZOOU5tMjlqb0oxck5r?oc=5",
+            "sentiment": "NEUTRAL",
+            "label": "中性",
+            "hits": [],
+            "has_nuclear": false,
+            "is_recent_48h": true
+          },
+          {
+            "date": "2026-12-23",
+            "title": "SpaceX星艦雙節完整回收寫歷史！低軌衛星台鏈上演慶祝行情「啟碁、同欣電還有補漲空間？」昇達科、華通獲利結構完整看",
+            "source": "旺得富理財網",
+            "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTFBMZDZxNEhpTDlMY1FhNi1uaUc2MEF6aTd2QUNabEFPRm90Q2ZIajAyWUplQ0doYXVXa21RNTgzeEgxQldWaGl2cml2Y1ZUWVg0dVVValNQcXBPbW03a3AzcHg3al9xaGxDTVE?oc=5",
+            "sentiment": "NEUTRAL",
+            "label": "中性",
+            "hits": [],
+            "has_nuclear": false,
+            "is_recent_48h": true
+          }
+        ]
+      },
+      {
+        "created_date": "2026-12-24",
+        "action": "SELL",
+        "code": "2603",
+        "name": "長榮",
+        "asset_class": "TW_GENERAL_STOCK",
+        "est_price": 256.0,
+        "est_shares": 190,
+        "est_amount": 48640,
+        "stop_price": 244.42,
+        "reason": "收盤跌破 20MA 月線轉弱",
+        "news_summary": "新聞偏利多（利多 1 則／利空 0 則）",
+        "news_items": [
+          {
+            "date": "2026-12-21",
+            "title": "【即時新聞】長榮受惠運價指數連四漲！歐美長約價看升帶動股價漲逾4%",
+            "source": "CMoney投資網誌",
+            "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxOOGg1M05lNTRsY1hwUUtpZ2ZmQmYzcWppRHpzaVowS05hVVRIeFVLVm5UZkJYc1Zua21JeFdxWlNoVUpWRDhpeFNZNllhVlFhcnRQS19BXzJsdExBVHZ4dGM2RWZ0M0NwN1RXQnNBRE5QT0hLR2I2TlRnSmZSVjRHbFpsNHNKMkpfMUpFakNVdEM?oc=5",
+            "sentiment": "POSITIVE",
+            "label": "偏利多",
+            "hits": [
+              "受惠"
+            ],
+            "has_nuclear": false,
+            "is_recent_48h": false
+          },
+          {
+            "date": "2026-12-18",
+            "title": "009809成分股添18檔新血！「這2檔集團夯股」、川湖、國巨全入列 長榮、臻鼎成唯二遭刪個股",
+            "source": "Yahoo股市",
+            "link": "https://news.google.com/rss/articles/CBMi9AJBVV95cUxNX1NwN19XNm1IMnFmTUFTV19TaDB5bENXWWVIS1JwVklneDh0MzFha1BGRlVmNWdHMUtNU1JjV0hsSW5fRmN5MnhZT201MHY1UWdNQ3ZhcVdMX0NhTmt2d09mX3VTZHFrV1FqbjhLWG5jNV9fS1NiSDY1V3pjTFpueFpZOW9XX3czRGlJbDJveW5tcFBKRHBBcFc1b1FENlFuVjZfdHZkU3ZFUVBUNzB0MzcxNjJnNGs3SjEzZmxMV0lxdDJwWVFqcjJndHZGNVJ3ZEdXc19ldWtEaFhtMkhpNjZmdjVtRXdITlJZbkoySVJjZGpoQjhZamRiZ29iRHBLckVjQWZZZGhEUW1Fd1lWWnUwUmgyeFBTSnBzdVZYdVNab1BEWmsyN3dCUE5ETkNpdVpqbjRYQXpYaTQ5cjdqVVJNc25RNVhXSThrLUhhWnlaSU1zUWJtbGJDaGVtNDVwSmVqTUc4WFJzQXQxdk1HYlBEaGw?oc=5",
+            "sentiment": "NEUTRAL",
+            "label": "中性",
+            "hits": [],
+            "has_nuclear": false,
+            "is_recent_48h": false
+          },
+          {
+            "date": "2026-12-23",
+            "title": "台積電砸2650億美元赴美設廠！半導體聚落一路向南擴張 長春、李長榮等10家供應商搶布局",
+            "source": "Yahoo股市",
+            "link": "https://news.google.com/rss/articles/CBMigARBVV95cUxOMzdLU01Dc1FiRXdiRzRIYk9PUTV6TkNGM0lzZUFxRzk4MHprSU9ZODVYOE80VlZYV1ZpU2VjSWZoN1FnM2RjS2ZXQ0JMRmt1VE9ia2Q5MlFMN0dqMm5fc3hLTmpHZ1NqbXFxbzdFdkFxZDhVTVA0MS14Q0IwMjV1ZHNNWXRMeW9xTGNnT0ZYZXdTNWkwOGM4ejgyeXI2dHZld1N0UXl2cVNNTTV3VHhJaXZ3WHlKT2hvRWZUbl96SkxWMXZ0dHllQjBMSjlycndrNnFpQ0o2X1RZa0NiNkFHaGpRSHhYY1Y4M3VLZHZSQ3ZvS1doaGJ4UzA1NTFtTGdBckhPSnY2aUxFN0tQWXlhMm1GeTdrX0RaejRfeDFVR0tWTGp2VGVwS3pOeU4xUm1PTElDWmdSM3NRY1lKU2pJTEtXU2hpcmMydkxMUDUwLXNVcVRVSlp0OGtVRnIwaFY1dmk1WEp1eXhtbzhUVnZEaDdKWE4yTTV1NVplc2h5eVZCWmlvUWtpSzNWam9rSlA4aDBrS3Y3Xzd4VC16X0JzMzJvYk5TZDkwWFpXTUZBYndQUjZGSngwTjhqaGlrWnY1TC1FMWdaRWhjZXJCM2QySGN6Q1E4TWFFTHhfY3BSbzlQalFGUk1zcER6YnBLRWVSeUhwRVpnbWRuYS1IUXFpNw?oc=5",
+            "sentiment": "NEUTRAL",
+            "label": "中性",
+            "hits": [],
+            "has_nuclear": false,
+            "is_recent_48h": true
+          }
+        ]
+      },
+      {
+        "created_date": "2026-12-24",
+        "action": "BUY",
+        "code": "2609",
+        "name": "陽明",
+        "sector": "航運業",
+        "asset_class": "TW_GENERAL_STOCK",
+        "est_price": 60.4,
+        "est_shares": 812,
+        "budget_twd": 49281.08,
+        "est_amount": 49142,
+        "stop_price": 56.78,
+        "est_risk_pct": 0.62,
+        "reason": "6 條波段排雷全過（站上季線 +1.6%、站上月線）；新聞偏利多（利多 1 則／利空 0 則）；三大法人近 5 日買超 +17,378 張；最新月營收年增 +66.5%；小哥春天・低基期築底轉強・月線斜率 +2.2%",
+        "news_summary": "新聞偏利多（利多 1 則／利空 0 則）",
+        "news_items": [
+          {
+            "date": "2026-12-18",
+            "title": "陽明:本公司董事會通過2027年捐贈財團法人陽明海運文化基金會新臺幣25,000,000元",
+            "source": "鉅亨網",
+            "link": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE05VEF4WFE4VGpvUENZV0tIbHRGVHBqSFptTFZSSmdVeF92MnZzNnYxSGRyVnFQMHRxQ0FYQk9SMUZOLU55QXJSX0o1UGhmWWc?oc=5",
+            "sentiment": "NEUTRAL",
+            "label": "中性",
+            "hits": [],
+            "has_nuclear": false,
+            "is_recent_48h": false
+          },
+          {
+            "date": "2026-12-18",
+            "title": "農曆年前貨運需求強 明年長約價 陽明也看好",
+            "source": "自由時報",
+            "link": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE9nTkZlYkhjNHRFdEkwaUlzM182NDlfVF83aXFFZVh0Tk1WTEoyTU5FczB6NmNad2xyUDhUOFctTGpDZVNnMmVyUnFycDJyWmdXNV90RjhOWmY?oc=5",
+            "sentiment": "POSITIVE",
+            "label": "偏利多",
+            "hits": [
+              "看好"
+            ],
+            "has_nuclear": false,
+            "is_recent_48h": false
+          },
+          {
+            "date": "2026-12-20",
+            "title": "貨櫃歐美線長約價看漲 帶旺長榮、陽明、萬海業績",
+            "source": "經濟日報",
+            "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE5QeEpucy0tZ05vMXUzNUZ6ckJ6NU4xWG81SEFuZ2c0blNRc0lPRlRiemFVNnRmcTFHVjhtSnNCeUM3c2wtWTJOdmpLemxHQU5VM3BVMWp6d2FMWDDSAWBBVV95cUxPcjNVZ0N3YUZQUExSQjZhTG9UdEFpdDYwQjlTaXBMS0ttNEY2ZWNzQWR6amhQRDVmT0pJX2EzSkpneUdpTFZZcEZILUxXSjlsSTNPMjZRUWY2MmVwMWdMdDk?oc=5",
+            "sentiment": "NEUTRAL",
+            "label": "中性",
+            "hits": [],
+            "has_nuclear": false,
+            "is_recent_48h": false
+          }
+        ]
+      },
+      {
+        "created_date": "2026-12-24",
+        "action": "BUY",
+        "code": "2382",
+        "name": "廣達",
+        "sector": "AI伺服器",
+        "asset_class": "TW_GENERAL_STOCK",
+        "est_price": 296.0,
+        "est_shares": 165,
+        "budget_twd": 49281.08,
+        "est_amount": 48937,
+        "stop_price": 278.24,
+        "est_risk_pct": 0.61,
+        "reason": "6 條波段排雷全過（站上季線 +0.5%、站上月線）；新聞中性（利多 1 則／利空 1 則）；三大法人近 5 日買超 +23,543 張；最新月營收年增 +91.9%；小哥春天・低基期築底轉強・月線斜率 +1.9%",
+        "news_summary": "新聞中性（利多 1 則／利空 1 則）",
+        "news_items": [
+          {
+            "date": "2026-12-22",
+            "title": "無畏外資連3砍！廣達逆勢漲逾1% 分析師：土洋對作、多方暫居上風",
+            "source": "Yahoo股市",
+            "link": "https://news.google.com/rss/articles/CBMirwNBVV95cUxNd3dEaXFObWNCZDBKaUZPMXJCckljZ1BWSXNuak5BTDlxc1pkMWlNVzdDRWxKVWRwSUZkeHBjU0NQSExSVnp1cTBRMGZsSUprOWJkUW41Yk9nZG4wSnQ2QXdXYVB5WDJucm9hSEowcDFWT2hQcGZPaTBOaFE3U0ppdTA4QTk3TnR5cEpXMUY1RkpHa2JVUERibURFV2JIdHZKUUo4VXJ1N3dfUlNBM1NDUlBheE5LZkt6dUxZQ0t2bExaaHkzQld1Nm84MDJBNUpmZUpGeWxXN3FMdkp3QnBTd2lDMEFMazYxNkZYLXlqV3Z1c0M4Y2FmS0hkZ3ZJX1JHbGN3dWFlZnBXX0NuOGFKTkFmajI0U3hIYWM2WTU0RlhmSGp5M3JCblJTd0ZaTTMzcU1LZlhfaEI2eGVPUl9DVGxpR2JVM1IwMGRmMUlkcjBUbm1vYU9YNHFvakl3RkFiTDRMWTJhT1U1Z2hCbktHRU9iMGNjQnlLRm1sQ0JtXzNPMzRnZFN5STBRNkhKTEctZThiQnpFc1I2dTFYODNQUkhWUjRZSEQ0elJsZUZ6UQ?oc=5",
+            "sentiment": "NEUTRAL",
+            "label": "中性",
+            "hits": [],
+            "has_nuclear": false,
+            "is_recent_48h": false
+          },
+          {
+            "date": "2026-12-23",
+            "title": "三大法人買賣超 – 外資買超(2891)中信金、(1303)南亞，投信買超(6669)緯穎、(2382)廣達，法人合計賣超32.04億元",
+            "source": "永豐金證券",
+            "link": "https://news.google.com/rss/articles/CBMixgRBVV95cUxOd3NmOTNnYVJsV0dhMDhMVHZ0cGMxNWk2bzVCM204bWdTdkdUZjVhaG1GY2R6dGVHcVZTUVlScnZQM0d1dGdRa0Q3aURWNEdaYXFabjFqdHluTTJ2d3h0UDJ4UDdVSnlpUFlrcExzTW90VDI1MnpYNGFONGZ4b2ItZVprNTg1MHpwdy14SEJOdHhvYWFzTmZYQkNOQTVHRllZWFA2cmcxXzdUVFgtY1g1LWZhV0pudkxYSW5VdlVrbG5qRGZxNzMxWWt4d2F6a2VhVk5PUlloWl9Fc0FJVFpuMEJzVllZZ0ltd212VmdBT2tKZGFfcHlSekVfOTFRdk91MElSWW5FUVAzWFZnbEFfSkJMWkhGdmlxV3g0ejZROGhaaEdUeFJxYWJOYVBWWWRmcDRKdTcxenFYY0hYUHRPcDZJRVZRRTljT1M5bXh6SnZrTThOQV9sWWhKbklUS1B1Y0hUaXlENENQVGdjQ056UTZRc014ZEJWOU43eWdfd2FsS0FxZkZpd3lhZ0IxMzhNRjc1cXJlcmpEX1JlV3o0S2l1eFIwMDNrdDAxVDllRU5yVkNMLURKY0djYS1vRDczVkhVakU2OWs0WTFfWFpiWWlFejVfYzc0RXNoaVROZ3M5RG9ncUNRaWtSMERxVXNaakIyYUJ0YlBKY19EY3lKclRmeVEyUmhBdEhsU2NiZy1aMWZsYVhZb1NRMTQ5R3AxaWV5b2dqcGU2a2piQjJCYVQtZkNKa1lReGxwdEJ5cEp3OGZReVE?oc=5",
+            "sentiment": "POSITIVE",
+            "label": "偏利多",
+            "hits": [
+              "外資買超"
+            ],
+            "has_nuclear": false,
+            "is_recent_48h": true
+          },
+          {
+            "date": "2026-12-21",
+            "title": "聯發科、廣達領軍狂募276億美元！台股重挫＋限空令夾擊，台灣科技業2027恐迎籌資轉折| 數位時代",
+            "source": "LINE TODAY",
+            "link": "https://news.google.com/rss/articles/CBMickFVX3lxTE5fakU3ZnNNa1VLX19GZ1hycF9zcy1qTFBVTlB4dDBOVXpDcHFGWktDSWVBUHV3LVIyRkhGSzFELVR1SXduS0prU1QweTdud0IyRGVHbm4tc3JQWFdPNVc5QUNycDhWaHBORWVwSEdZcERkZw?oc=5",
+            "sentiment": "NEUTRAL",
+            "label": "中性",
+            "hits": [],
+            "has_nuclear": false,
+            "is_recent_48h": false
+          }
+        ]
+      }
+    ],
     "cooldowns": {
       "3045": "2026-12-18",
       "1216": "2026-12-18"
@@ -240,7 +445,7 @@
   "bench_0050": {
     "cash": 71.4,
     "total_invested": 500000.0,
-    "nav": 1.073965,
+    "nav": 1.059719,
     "units": 500000.0,
     "realized_dividends": 0.0,
     "shares": 5936,
@@ -259,7 +464,7 @@
         "total_cost": 499928.6
       }
     ],
-    "last_close": 90.45
+    "last_close": 89.25
   },
   "deposits": [
     {
@@ -379,9 +584,286 @@
       "bench_above_ma20": false,
       "cash": 349921,
       "positions_count": 3
+    },
+    {
+      "date": "2026-12-23",
+      "total_invested": 500000,
+      "ai_equity": 492036,
+      "ai_nav": 0.984072,
+      "ai_twr_pct": -1.59,
+      "ai_return_pct": -1.59,
+      "ai_simple_return_pct": -1.59,
+      "bench_equity": 516800,
+      "bench_nav": 1.0336,
+      "bench_twr_pct": 3.36,
+      "bench_return_pct": 3.36,
+      "bench_simple_return_pct": 3.36,
+      "alpha_pct": -4.95,
+      "bench_above_ma20": false,
+      "cash": 349921,
+      "positions_count": 3
+    },
+    {
+      "date": "2026-12-24",
+      "total_invested": 500000,
+      "ai_equity": 492811,
+      "ai_nav": 0.985622,
+      "ai_twr_pct": -1.44,
+      "ai_return_pct": -1.44,
+      "ai_simple_return_pct": -1.44,
+      "bench_equity": 529859,
+      "bench_nav": 1.059719,
+      "bench_twr_pct": 5.97,
+      "bench_return_pct": 5.97,
+      "bench_simple_return_pct": 5.97,
+      "alpha_pct": -7.41,
+      "bench_above_ma20": false,
+      "cash": 349921,
+      "positions_count": 3
     }
   ],
   "daily_reports": [
+    {
+      "date": "2026-12-24",
+      "headline": "【大盤季線下減速】明日開盤預計買進 2609 陽明（約 4.9 萬）、2382 廣達（約 4.9 萬）；預計賣出 3491 昇達科、2603 長榮。",
+      "regime_mode": "BEAR_DEFENSIVE",
+      "is_catchup": false,
+      "deposits": [],
+      "dividends": [],
+      "executed_trades": [],
+      "skipped_orders": [],
+      "bench_events": [],
+      "planned_orders": [
+        {
+          "created_date": "2026-12-24",
+          "action": "SELL",
+          "code": "3491",
+          "name": "昇達科",
+          "asset_class": "TW_GENERAL_STOCK",
+          "est_price": 1550.0,
+          "est_shares": 29,
+          "est_amount": 44950,
+          "stop_price": 1433.5,
+          "reason": "收盤跌破 20MA 月線轉弱",
+          "news_summary": "新聞中性（利多 0 則／利空 0 則）",
+          "news_items": [
+            {
+              "date": "2026-12-24",
+              "title": "低軌衛星續揚！「這千金股」飆漲停帶華通衝8%、昇達科攻6% 台光電、金像電、聯發科漲3%",
+              "source": "Yahoo股市",
+              "link": "https://news.google.com/rss/articles/CBMigwNBVV95cUxQUjZKY0R3eVI0Y2p0NjRhNUw5TURWeEthRnlvZC1zVGxjRUhSVFNNd1FqMmFpMExxTk5sSkZIX09kWEpqLWRUcHUwb2ZLZGptREpRRV9hYkYwX29jY29jUkFvaHBRdFZxcm5OeE96d0t0OHE3eG9wUDFvalNSckppcVpwaEJJN3JRRWppZWxMN0lnYmEzX19zRGZna2dVWTRfTDU3WDA4ZzgxR3oyMmFiZ3JhQTZCeTZwcmpXMDIwblgzVWFsb2xjVllfMTNsNUlSZFZRRmpoT21SN0c0Ry1CS1E5Q1c5UXR1ZThOS0ZrV0djZUJUU01UQTIzSXVlTGhVbEZORHlMVTlRQUJoeVVPUXhsM3gwRWxLTVg1OXFjZlVvcGNHcURtQkI5eWxNZ0dnTmR5blJsY2l2RUJNcTJGc1g1Qm94SlI0SVlZV21LQTFJNFhaaThCY0JJZFFjT1pJb2pXZm5fRFJYX3JPQU1lX21GR3hzVTVGdHA2TjVkWlFwb1E?oc=5",
+              "sentiment": "NEUTRAL",
+              "label": "中性",
+              "hits": [],
+              "has_nuclear": false,
+              "is_recent_48h": true
+            },
+            {
+              "date": "2026-12-23",
+              "title": "QKD 有望躍資安新寵兒 華通、昇達科是經濟部唯二點名廠商 後市俏",
+              "source": "經濟日報",
+              "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE1hTURNcllnY3NLdUZoZWpVcTFTMEdxeXFKX3g1V2ZqUW9RMXJPZWZhM1dGZHZpd3VPcGJUa2U1ZzFnRlY3dUNoNF94OXhPMF9vT0lkdXRfMjUyZ9IBX0FVX3lxTE9nS1BUa28yR0ZrWVZuTEpUQnltQzBYaVBVVngzMGh5QXBXanBLWmtPS3BnT2o0UzRBT2N4eFZGalM3Y1VPUzNGQkZaUlpOdXQxUTZOOU5tMjlqb0oxck5r?oc=5",
+              "sentiment": "NEUTRAL",
+              "label": "中性",
+              "hits": [],
+              "has_nuclear": false,
+              "is_recent_48h": true
+            },
+            {
+              "date": "2026-12-23",
+              "title": "SpaceX星艦雙節完整回收寫歷史！低軌衛星台鏈上演慶祝行情「啟碁、同欣電還有補漲空間？」昇達科、華通獲利結構完整看",
+              "source": "旺得富理財網",
+              "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTFBMZDZxNEhpTDlMY1FhNi1uaUc2MEF6aTd2QUNabEFPRm90Q2ZIajAyWUplQ0doYXVXa21RNTgzeEgxQldWaGl2cml2Y1ZUWVg0dVVValNQcXBPbW03a3AzcHg3al9xaGxDTVE?oc=5",
+              "sentiment": "NEUTRAL",
+              "label": "中性",
+              "hits": [],
+              "has_nuclear": false,
+              "is_recent_48h": true
+            }
+          ]
+        },
+        {
+          "created_date": "2026-12-24",
+          "action": "SELL",
+          "code": "2603",
+          "name": "長榮",
+          "asset_class": "TW_GENERAL_STOCK",
+          "est_price": 256.0,
+          "est_shares": 190,
+          "est_amount": 48640,
+          "stop_price": 244.42,
+          "reason": "收盤跌破 20MA 月線轉弱",
+          "news_summary": "新聞偏利多（利多 1 則／利空 0 則）",
+          "news_items": [
+            {
+              "date": "2026-12-21",
+              "title": "【即時新聞】長榮受惠運價指數連四漲！歐美長約價看升帶動股價漲逾4%",
+              "source": "CMoney投資網誌",
+              "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxOOGg1M05lNTRsY1hwUUtpZ2ZmQmYzcWppRHpzaVowS05hVVRIeFVLVm5UZkJYc1Zua21JeFdxWlNoVUpWRDhpeFNZNllhVlFhcnRQS19BXzJsdExBVHZ4dGM2RWZ0M0NwN1RXQnNBRE5QT0hLR2I2TlRnSmZSVjRHbFpsNHNKMkpfMUpFakNVdEM?oc=5",
+              "sentiment": "POSITIVE",
+              "label": "偏利多",
+              "hits": [
+                "受惠"
+              ],
+              "has_nuclear": false,
+              "is_recent_48h": false
+            },
+            {
+              "date": "2026-12-18",
+              "title": "009809成分股添18檔新血！「這2檔集團夯股」、川湖、國巨全入列 長榮、臻鼎成唯二遭刪個股",
+              "source": "Yahoo股市",
+              "link": "https://news.google.com/rss/articles/CBMi9AJBVV95cUxNX1NwN19XNm1IMnFmTUFTV19TaDB5bENXWWVIS1JwVklneDh0MzFha1BGRlVmNWdHMUtNU1JjV0hsSW5fRmN5MnhZT201MHY1UWdNQ3ZhcVdMX0NhTmt2d09mX3VTZHFrV1FqbjhLWG5jNV9fS1NiSDY1V3pjTFpueFpZOW9XX3czRGlJbDJveW5tcFBKRHBBcFc1b1FENlFuVjZfdHZkU3ZFUVBUNzB0MzcxNjJnNGs3SjEzZmxMV0lxdDJwWVFqcjJndHZGNVJ3ZEdXc19ldWtEaFhtMkhpNjZmdjVtRXdITlJZbkoySVJjZGpoQjhZamRiZ29iRHBLckVjQWZZZGhEUW1Fd1lWWnUwUmgyeFBTSnBzdVZYdVNab1BEWmsyN3dCUE5ETkNpdVpqbjRYQXpYaTQ5cjdqVVJNc25RNVhXSThrLUhhWnlaSU1zUWJtbGJDaGVtNDVwSmVqTUc4WFJzQXQxdk1HYlBEaGw?oc=5",
+              "sentiment": "NEUTRAL",
+              "label": "中性",
+              "hits": [],
+              "has_nuclear": false,
+              "is_recent_48h": false
+            },
+            {
+              "date": "2026-12-23",
+              "title": "台積電砸2650億美元赴美設廠！半導體聚落一路向南擴張 長春、李長榮等10家供應商搶布局",
+              "source": "Yahoo股市",
+              "link": "https://news.google.com/rss/articles/CBMigARBVV95cUxOMzdLU01Dc1FiRXdiRzRIYk9PUTV6TkNGM0lzZUFxRzk4MHprSU9ZODVYOE80VlZYV1ZpU2VjSWZoN1FnM2RjS2ZXQ0JMRmt1VE9ia2Q5MlFMN0dqMm5fc3hLTmpHZ1NqbXFxbzdFdkFxZDhVTVA0MS14Q0IwMjV1ZHNNWXRMeW9xTGNnT0ZYZXdTNWkwOGM4ejgyeXI2dHZld1N0UXl2cVNNTTV3VHhJaXZ3WHlKT2hvRWZUbl96SkxWMXZ0dHllQjBMSjlycndrNnFpQ0o2X1RZa0NiNkFHaGpRSHhYY1Y4M3VLZHZSQ3ZvS1doaGJ4UzA1NTFtTGdBckhPSnY2aUxFN0tQWXlhMm1GeTdrX0RaejRfeDFVR0tWTGp2VGVwS3pOeU4xUm1PTElDWmdSM3NRY1lKU2pJTEtXU2hpcmMydkxMUDUwLXNVcVRVSlp0OGtVRnIwaFY1dmk1WEp1eXhtbzhUVnZEaDdKWE4yTTV1NVplc2h5eVZCWmlvUWtpSzNWam9rSlA4aDBrS3Y3Xzd4VC16X0JzMzJvYk5TZDkwWFpXTUZBYndQUjZGSngwTjhqaGlrWnY1TC1FMWdaRWhjZXJCM2QySGN6Q1E4TWFFTHhfY3BSbzlQalFGUk1zcER6YnBLRWVSeUhwRVpnbWRuYS1IUXFpNw?oc=5",
+              "sentiment": "NEUTRAL",
+              "label": "中性",
+              "hits": [],
+              "has_nuclear": false,
+              "is_recent_48h": true
+            }
+          ]
+        },
+        {
+          "created_date": "2026-12-24",
+          "action": "BUY",
+          "code": "2609",
+          "name": "陽明",
+          "sector": "航運業",
+          "asset_class": "TW_GENERAL_STOCK",
+          "est_price": 60.4,
+          "est_shares": 812,
+          "budget_twd": 49281.08,
+          "est_amount": 49142,
+          "stop_price": 56.78,
+          "est_risk_pct": 0.62,
+          "reason": "6 條波段排雷全過（站上季線 +1.6%、站上月線）；新聞偏利多（利多 1 則／利空 0 則）；三大法人近 5 日買超 +17,378 張；最新月營收年增 +66.5%；小哥春天・低基期築底轉強・月線斜率 +2.2%",
+          "news_summary": "新聞偏利多（利多 1 則／利空 0 則）",
+          "news_items": [
+            {
+              "date": "2026-12-18",
+              "title": "陽明:本公司董事會通過2027年捐贈財團法人陽明海運文化基金會新臺幣25,000,000元",
+              "source": "鉅亨網",
+              "link": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE05VEF4WFE4VGpvUENZV0tIbHRGVHBqSFptTFZSSmdVeF92MnZzNnYxSGRyVnFQMHRxQ0FYQk9SMUZOLU55QXJSX0o1UGhmWWc?oc=5",
+              "sentiment": "NEUTRAL",
+              "label": "中性",
+              "hits": [],
+              "has_nuclear": false,
+              "is_recent_48h": false
+            },
+            {
+              "date": "2026-12-18",
+              "title": "農曆年前貨運需求強 明年長約價 陽明也看好",
+              "source": "自由時報",
+              "link": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE9nTkZlYkhjNHRFdEkwaUlzM182NDlfVF83aXFFZVh0Tk1WTEoyTU5FczB6NmNad2xyUDhUOFctTGpDZVNnMmVyUnFycDJyWmdXNV90RjhOWmY?oc=5",
+              "sentiment": "POSITIVE",
+              "label": "偏利多",
+              "hits": [
+                "看好"
+              ],
+              "has_nuclear": false,
+              "is_recent_48h": false
+            },
+            {
+              "date": "2026-12-20",
+              "title": "貨櫃歐美線長約價看漲 帶旺長榮、陽明、萬海業績",
+              "source": "經濟日報",
+              "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE5QeEpucy0tZ05vMXUzNUZ6ckJ6NU4xWG81SEFuZ2c0blNRc0lPRlRiemFVNnRmcTFHVjhtSnNCeUM3c2wtWTJOdmpLemxHQU5VM3BVMWp6d2FMWDDSAWBBVV95cUxPcjNVZ0N3YUZQUExSQjZhTG9UdEFpdDYwQjlTaXBMS0ttNEY2ZWNzQWR6amhQRDVmT0pJX2EzSkpneUdpTFZZcEZILUxXSjlsSTNPMjZRUWY2MmVwMWdMdDk?oc=5",
+              "sentiment": "NEUTRAL",
+              "label": "中性",
+              "hits": [],
+              "has_nuclear": false,
+              "is_recent_48h": false
+            }
+          ]
+        },
+        {
+          "created_date": "2026-12-24",
+          "action": "BUY",
+          "code": "2382",
+          "name": "廣達",
+          "sector": "AI伺服器",
+          "asset_class": "TW_GENERAL_STOCK",
+          "est_price": 296.0,
+          "est_shares": 165,
+          "budget_twd": 49281.08,
+          "est_amount": 48937,
+          "stop_price": 278.24,
+          "est_risk_pct": 0.61,
+          "reason": "6 條波段排雷全過（站上季線 +0.5%、站上月線）；新聞中性（利多 1 則／利空 1 則）；三大法人近 5 日買超 +23,543 張；最新月營收年增 +91.9%；小哥春天・低基期築底轉強・月線斜率 +1.9%",
+          "news_summary": "新聞中性（利多 1 則／利空 1 則）",
+          "news_items": [
+            {
+              "date": "2026-12-22",
+              "title": "無畏外資連3砍！廣達逆勢漲逾1% 分析師：土洋對作、多方暫居上風",
+              "source": "Yahoo股市",
+              "link": "https://news.google.com/rss/articles/CBMirwNBVV95cUxNd3dEaXFObWNCZDBKaUZPMXJCckljZ1BWSXNuak5BTDlxc1pkMWlNVzdDRWxKVWRwSUZkeHBjU0NQSExSVnp1cTBRMGZsSUprOWJkUW41Yk9nZG4wSnQ2QXdXYVB5WDJucm9hSEowcDFWT2hQcGZPaTBOaFE3U0ppdTA4QTk3TnR5cEpXMUY1RkpHa2JVUERibURFV2JIdHZKUUo4VXJ1N3dfUlNBM1NDUlBheE5LZkt6dUxZQ0t2bExaaHkzQld1Nm84MDJBNUpmZUpGeWxXN3FMdkp3QnBTd2lDMEFMazYxNkZYLXlqV3Z1c0M4Y2FmS0hkZ3ZJX1JHbGN3dWFlZnBXX0NuOGFKTkFmajI0U3hIYWM2WTU0RlhmSGp5M3JCblJTd0ZaTTMzcU1LZlhfaEI2eGVPUl9DVGxpR2JVM1IwMGRmMUlkcjBUbm1vYU9YNHFvakl3RkFiTDRMWTJhT1U1Z2hCbktHRU9iMGNjQnlLRm1sQ0JtXzNPMzRnZFN5STBRNkhKTEctZThiQnpFc1I2dTFYODNQUkhWUjRZSEQ0elJsZUZ6UQ?oc=5",
+              "sentiment": "NEUTRAL",
+              "label": "中性",
+              "hits": [],
+              "has_nuclear": false,
+              "is_recent_48h": false
+            },
+            {
+              "date": "2026-12-23",
+              "title": "三大法人買賣超 – 外資買超(2891)中信金、(1303)南亞，投信買超(6669)緯穎、(2382)廣達，法人合計賣超32.04億元",
+              "source": "永豐金證券",
+              "link": "https://news.google.com/rss/articles/CBMixgRBVV95cUxOd3NmOTNnYVJsV0dhMDhMVHZ0cGMxNWk2bzVCM204bWdTdkdUZjVhaG1GY2R6dGVHcVZTUVlScnZQM0d1dGdRa0Q3aURWNEdaYXFabjFqdHluTTJ2d3h0UDJ4UDdVSnlpUFlrcExzTW90VDI1MnpYNGFONGZ4b2ItZVprNTg1MHpwdy14SEJOdHhvYWFzTmZYQkNOQTVHRllZWFA2cmcxXzdUVFgtY1g1LWZhV0pudkxYSW5VdlVrbG5qRGZxNzMxWWt4d2F6a2VhVk5PUlloWl9Fc0FJVFpuMEJzVllZZ0ltd212VmdBT2tKZGFfcHlSekVfOTFRdk91MElSWW5FUVAzWFZnbEFfSkJMWkhGdmlxV3g0ejZROGhaaEdUeFJxYWJOYVBWWWRmcDRKdTcxenFYY0hYUHRPcDZJRVZRRTljT1M5bXh6SnZrTThOQV9sWWhKbklUS1B1Y0hUaXlENENQVGdjQ056UTZRc014ZEJWOU43eWdfd2FsS0FxZkZpd3lhZ0IxMzhNRjc1cXJlcmpEX1JlV3o0S2l1eFIwMDNrdDAxVDllRU5yVkNMLURKY0djYS1vRDczVkhVakU2OWs0WTFfWFpiWWlFejVfYzc0RXNoaVROZ3M5RG9ncUNRaWtSMERxVXNaakIyYUJ0YlBKY19EY3lKclRmeVEyUmhBdEhsU2NiZy1aMWZsYVhZb1NRMTQ5R3AxaWV5b2dqcGU2a2piQjJCYVQtZkNKa1lReGxwdEJ5cEp3OGZReVE?oc=5",
+              "sentiment": "POSITIVE",
+              "label": "偏利多",
+              "hits": [
+                "外資買超"
+              ],
+              "has_nuclear": false,
+              "is_recent_48h": true
+            },
+            {
+              "date": "2026-12-21",
+              "title": "聯發科、廣達領軍狂募276億美元！台股重挫＋限空令夾擊，台灣科技業2027恐迎籌資轉折| 數位時代",
+              "source": "LINE TODAY",
+              "link": "https://news.google.com/rss/articles/CBMickFVX3lxTE5fakU3ZnNNa1VLX19GZ1hycF9zcy1qTFBVTlB4dDBOVXpDcHFGWktDSWVBUHV3LVIyRkhGSzFELVR1SXduS0prU1QweTdud0IyRGVHbm4tc3JQWFdPNVc5QUNycDhWaHBORWVwSEdZcERkZw?oc=5",
+              "sentiment": "NEUTRAL",
+              "label": "中性",
+              "hits": [],
+              "has_nuclear": false,
+              "is_recent_48h": false
+            }
+          ]
+        }
+      ],
+      "ai_equity": 492811,
+      "ai_return_pct": -1.44,
+      "ai_simple_return_pct": -1.44,
+      "bench_equity": 529859,
+      "bench_return_pct": 5.97,
+      "pass_count": 9
+    },
+    {
+      "date": "2026-12-23",
+      "headline": "【跨日補帳結算】已完成 2026-12-23 既有委託成交、除權息與停損結算（成交 0 筆）。",
+      "regime_mode": "BEAR_DEFENSIVE",
+      "is_catchup": true,
+      "deposits": [],
+      "dividends": [],
+      "executed_trades": [],
+      "skipped_orders": [],
+      "bench_events": [],
+      "planned_orders": [],
+      "ai_equity": 492036,
+      "ai_return_pct": -1.59,
+      "ai_simple_return_pct": -1.59,
+      "bench_equity": 516800,
+      "bench_return_pct": 3.36,
+      "pass_count": 9
+    },
     {
       "date": "2026-12-22",
       "headline": "【大盤季線下減速】今日 56 檔中僅 7 檔排雷通過（新聞避雷擋下 0 檔），目前保留現金 35.0 萬元觀望，不勉強亂買。",
@@ -943,20 +1425,20 @@
   ],
   "risk_regime": {
     "mode": "BEAR_DEFENSIVE",
-    "label": "大盤 0050 在季線下（-10.2%）：自動減速保護，單檔上限 10%、最多 3 檔（風險 2.0%）",
+    "label": "大盤 0050 在季線下（-10.7%）：自動減速保護，單檔上限 10%、最多 3 檔（風險 2.0%）",
     "market_bear": true,
     "breaker_on": false,
     "recovery_buffer_on": false,
     "dd_state": "NORMAL",
     "loss_streak_locked": false,
-    "trading_days_since_loss": 2,
+    "trading_days_since_loss": 4,
     "dd_breaker_days": 0,
     "max_positions": 3,
     "single_alloc_pct": 0.1,
     "single_risk_pct": 0.02,
     "consecutive_losses": 2,
-    "current_drawdown_pct": -0.75,
-    "max_drawdown_pct": -0.84,
+    "current_drawdown_pct": -1.44,
+    "max_drawdown_pct": -1.59,
     "closed_trades": 2,
     "win_rate_pct": 0.0,
     "avg_win_twd": 0,
@@ -967,19 +1449,19 @@
   "latest_benchmark": {
     "code": "0050",
     "name": "元大台灣50",
-    "close": 90.45,
-    "bias60_pct": -10.2,
+    "close": 89.25,
+    "bias60_pct": -10.67,
     "above_ma20": false,
-    "change_pct": 0.5,
+    "change_pct": 2.53,
     "shares": 5936,
     "cash": 71,
-    "equity": 536983,
-    "nav": 1.073965,
-    "return_pct": 7.4,
-    "simple_return_pct": 7.4,
+    "equity": 529859,
+    "nav": 1.059719,
+    "return_pct": 5.97,
+    "simple_return_pct": 5.97,
     "realized_dividends": 0,
     "pending_buy_all": false
   },
   "rerun_audit": [],
-  "updated_at": "2026-12-24 00:02"
+  "updated_at": "2026-12-24 23:56"
 }
