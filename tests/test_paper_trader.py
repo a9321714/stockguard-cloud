@@ -12,6 +12,7 @@ import json
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -19,8 +20,11 @@ sys.path.insert(0, str(ROOT))
 from engine.market_scanner import (
     classify_xiaoge_season,
     compute_adjusted_scale_metrics,
+    fetch_yahoo_chart,
     merge_bars_with_official,
+    parse_official_bar,
     parse_roc_date,
+    parse_twse_mi_index_payload,
 )
 from engine.news_scanner import (
     _is_blocked_source,
@@ -566,6 +570,58 @@ class TestStockGuardCloudV2(unittest.TestCase):
         sell_orders = [o for o in ledger["ai_account"]["pending_orders"] if o["action"] == "SELL"]
         self.assertEqual(len(sell_orders), 1)
         self.assertIn("小哥價籌背離", sell_orders[0]["reason"])
+
+    def test_twse_mi_index_fallback_and_yahoo_query2_failover(self):
+        payload = {
+            "stat": "OK",
+            "date": "20261228",
+            "tables": [
+                {"fields": ["指數", "收盤指數"], "data": [["加權指數", "23,000.00"]]},
+                {
+                    "fields": ["證券代號", "證券名稱", "成交股數", "成交筆數", "成交金額", "開盤價", "最高價", "最低價", "收盤價"],
+                    "data": [
+                        ["0050", "元大台灣50", "89,652,179", "104,210", "7,951,067,184", "89.00", "89.65", "87.35", "88.85"],
+                        ["2330", "台積電", "18,463,792", "49,348", "39,098,177,830", "2,100.00", "2,135.00", "2,090.00", "2,120.00"],
+                    ],
+                },
+            ],
+        }
+        d_str, rows = parse_twse_mi_index_payload(payload)
+        self.assertEqual(d_str, "2026-12-28")
+        bar_0050 = parse_official_bar("0050", "TWSE", {"twse_day": rows})
+        self.assertIsNotNone(bar_0050)
+        self.assertEqual(bar_0050["date"], "2026-12-28")
+        self.assertEqual(bar_0050["raw_close"], 88.85)
+        bar_2330 = parse_official_bar("2330", "TWSE", {"twse_day": rows})
+        self.assertEqual(bar_2330["raw_open"], 2100.0)
+        self.assertEqual(bar_2330["volume"], 18463792)
+
+        yahoo_ok = {
+            "chart": {
+                "result": [{
+                    "timestamp": [1798435801],
+                    "indicators": {
+                        "quote": [{"open": [89.0], "high": [89.65], "low": [87.35], "close": [88.85], "volume": [89368960]}],
+                        "adjclose": [{"adjclose": [88.85]}],
+                    },
+                }]
+            }
+        }
+        calls = []
+
+        def fake_fetch(url, timeout=12, retries=1):
+            calls.append(url)
+            if "query1.finance.yahoo.com" in url:
+                return False, "HTTP Error 429"
+            return True, yahoo_ok
+
+        with mock.patch("engine.market_scanner._fetch_json", side_effect=fake_fetch):
+            chart = fetch_yahoo_chart("0050", "TWSE")
+        self.assertIsNotNone(chart)
+        self.assertEqual(len(calls), 2)
+        self.assertIn("query1.finance.yahoo.com", calls[0])
+        self.assertIn("query2.finance.yahoo.com", calls[1])
+        self.assertEqual(chart["bars"][-1]["raw_close"], 88.85)
 
 
 if __name__ == "__main__":

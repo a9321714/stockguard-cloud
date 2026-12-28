@@ -193,6 +193,45 @@ def merge_bars_with_official(
     return merged, warnings
 
 
+def parse_twse_mi_index_payload(payload: dict[str, Any]) -> tuple[str, dict[str, dict[str, Any]]]:
+    """解析證交所 RWD MI_INDEX（ALLBUT0999）官方收盤行情，作為 STOCK_DAY_ALL 延遲或異常時的備援。"""
+    if not isinstance(payload, dict) or payload.get("stat") != "OK":
+        return "", {}
+    d_str = parse_roc_date(str(payload.get("date") or ""))
+    if not d_str:
+        return "", {}
+
+    rows_map: dict[str, dict[str, Any]] = {}
+    for tbl in payload.get("tables") or []:
+        fields = [str(f).strip() for f in (tbl.get("fields") or [])]
+        if not {"證券代號", "開盤價", "最高價", "最低價", "收盤價", "成交股數"}.issubset(fields):
+            continue
+        idx_code = fields.index("證券代號")
+        idx_vol = fields.index("成交股數")
+        idx_open = fields.index("開盤價")
+        idx_high = fields.index("最高價")
+        idx_low = fields.index("最低價")
+        idx_close = fields.index("收盤價")
+        for r in tbl.get("data") or []:
+            if not isinstance(r, list) or len(r) <= max(idx_code, idx_vol, idx_open, idx_high, idx_low, idx_close):
+                continue
+            c = str(r[idx_code]).strip()
+            if not c:
+                continue
+            rows_map[c] = {
+                "Date": d_str,
+                "Code": c,
+                "OpeningPrice": r[idx_open],
+                "HighestPrice": r[idx_high],
+                "LowestPrice": r[idx_low],
+                "ClosingPrice": r[idx_close],
+                "TradeVolume": r[idx_vol],
+            }
+        if rows_map:
+            break
+    return d_str, rows_map
+
+
 def fetch_official_maps() -> dict[str, Any]:
     maps: dict[str, Any] = {
         "twse_day": {},
@@ -200,24 +239,47 @@ def fetch_official_maps() -> dict[str, Any]:
         "tpex_day": {},
         "tpex_val": {},
         "batch_dates": {},
+        "errors": {},
     }
-    ok, data = _fetch_json("https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL")
-    if ok and isinstance(data, list):
+    today_tpe = dt.datetime.now(TZ_TAIPEI).date().isoformat()
+
+    ok, data = _fetch_json("https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL", timeout=12, retries=1)
+    if ok and isinstance(data, list) and data:
         for r in data:
             c = str(r.get("Code", "")).strip()
             if c:
                 maps["twse_day"][c] = r
-        if data:
-            maps["batch_dates"]["twse_price"] = parse_roc_date(str(data[0].get("Date", "")))
+        maps["batch_dates"]["twse_price"] = parse_roc_date(str(data[0].get("Date", "")))
+    elif not ok:
+        maps["errors"]["twse_day"] = str(data)
 
-    ok, data = _fetch_json("https://openapi.twse.com.tw/v1/exchangeReport/BWIBBU_ALL")
+    # 若 OpenAPI STOCK_DAY_ALL 失敗或日期落後今日（常見於盤後延遲更新），改抓 TWSE RWD MI_INDEX 備援
+    if not maps["twse_day"] or (maps["batch_dates"].get("twse_price", "") < today_tpe):
+        ok_mi, mi_data = _fetch_json(
+            "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?response=json&type=ALLBUT0999",
+            timeout=12,
+            retries=1,
+        )
+        if ok_mi and isinstance(mi_data, dict):
+            mi_date, mi_rows = parse_twse_mi_index_payload(mi_data)
+            cur_twse_date = maps["batch_dates"].get("twse_price", "")
+            if mi_rows and mi_date and (not cur_twse_date or mi_date >= cur_twse_date):
+                maps["twse_day"] = mi_rows
+                maps["batch_dates"]["twse_price"] = mi_date
+                maps["errors"].pop("twse_day", None)
+        elif not ok_mi and not maps["twse_day"]:
+            maps["errors"]["twse_mi_index"] = str(mi_data)
+
+    ok, data = _fetch_json("https://openapi.twse.com.tw/v1/exchangeReport/BWIBBU_ALL", timeout=10, retries=1)
     if ok and isinstance(data, list):
         for r in data:
             c = str(r.get("Code", "")).strip()
             if c:
                 maps["twse_val"][c] = r
+    elif not ok:
+        maps["errors"]["twse_val"] = str(data)
 
-    ok, data = _fetch_json("https://www.tpex.org.tw/openapi/v1/tpex_mainboard_quotes")
+    ok, data = _fetch_json("https://www.tpex.org.tw/openapi/v1/tpex_mainboard_quotes", timeout=10, retries=1)
     if ok and isinstance(data, list):
         for r in data:
             c = str(r.get("SecuritiesCompanyCode", "")).strip()
@@ -225,14 +287,20 @@ def fetch_official_maps() -> dict[str, Any]:
                 maps["tpex_day"][c] = r
         if data:
             maps["batch_dates"]["tpex_price"] = parse_roc_date(str(data[0].get("Date", "")))
+    elif not ok:
+        maps["errors"]["tpex_day"] = str(data)
 
-    ok, data = _fetch_json("https://www.tpex.org.tw/openapi/v1/tpex_mainboard_peratio_analysis")
-    if ok and isinstance(data, list):
-        for r in data:
-            c = str(r.get("SecuritiesCompanyCode", "")).strip()
-            if c:
-                maps["tpex_val"][c] = r
+    if maps["tpex_day"]:
+        ok, data = _fetch_json("https://www.tpex.org.tw/openapi/v1/tpex_mainboard_peratio_analysis", timeout=8, retries=0)
+        if ok and isinstance(data, list):
+            for r in data:
+                c = str(r.get("SecuritiesCompanyCode", "")).strip()
+                if c:
+                    maps["tpex_val"][c] = r
+        elif not ok:
+            maps["errors"]["tpex_val"] = str(data)
     return maps
+
 
 
 def parse_yahoo_chart_payload(data: dict[str, Any]) -> dict[str, Any] | None:
@@ -301,11 +369,16 @@ def parse_yahoo_chart_payload(data: dict[str, Any]) -> dict[str, Any] | None:
 
 def fetch_yahoo_chart(code: str, market: str) -> dict[str, Any] | None:
     suffix = ".TW" if market == "TWSE" else ".TWO"
-    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{code}{suffix}?range=1y&interval=1d&events=div,splits"
-    ok, data = _fetch_json(url, timeout=16, retries=2)
-    if not ok or not isinstance(data, dict):
-        return None
-    return parse_yahoo_chart_payload(data)
+    for host in ("query1.finance.yahoo.com", "query2.finance.yahoo.com"):
+        url = f"https://{host}/v8/finance/chart/{code}{suffix}?range=1y&interval=1d&events=div,splits"
+        ok, data = _fetch_json(url, timeout=12, retries=1)
+        if not ok or not isinstance(data, dict):
+            continue
+        parsed = parse_yahoo_chart_payload(data)
+        if parsed and parsed.get("bars"):
+            return parsed
+    return None
+
 
 
 def fetch_yahoo_bars(code: str, market: str) -> list[dict[str, Any]] | None:
@@ -871,6 +944,8 @@ def scan_universe(
     stocks: list[dict[str, Any]] = []
     recent_bars_map: dict[str, list[dict[str, Any]]] = {"0050": bench_recent}
     all_warnings: list[str] = []
+    for src_k, err_msg in (official.get("errors") or {}).items():
+        all_warnings.append(f"官方來源 {src_k} 抓取異常: {err_msg}")
     if bench.get("data_warnings"):
         all_warnings.extend(f"0050: {w}" for w in bench["data_warnings"])
 

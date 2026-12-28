@@ -239,6 +239,10 @@ def main() -> int:
     scan_data = scan_universe(universe, held_codes=held_codes, cache_path=cache_path)
     trade_date = scan_data["trade_date"]
     print(f"      最新交易日：{trade_date}｜掃描完成於 {scan_data['scanned_at']}")
+    if not trade_date:
+        dh = scan_data.get("data_health") or {}
+        print(f"錯誤：無法取得有效台股最新交易日。data_health={json.dumps(dh, ensure_ascii=False)}", file=sys.stderr)
+        return 1
 
     if args.rerun_last_day and trade_date != rerun_target_date:
         print(
