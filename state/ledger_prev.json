@@ -1,10 +1,10 @@
 {
-  "target_trade_date": "2026-12-30",
+  "target_trade_date": "2026-12-31",
   "ledger": {
     "schema_version": "3.0.0",
     "strategy_name": "穩健順勢 × 小哥籌碼營收派 v3.0",
     "started_at": "2026-12-15",
-    "last_trade_date": "2026-12-29",
+    "last_trade_date": "2026-12-30",
     "rules": {
       "initial_capital": 500000,
       "monthly_deposit": 20000,
@@ -38,11 +38,11 @@
       "2026-12"
     ],
     "ai_account": {
-      "cash": 344500.37,
+      "cash": 343803.85,
       "total_invested": 500000.0,
-      "nav": 0.985693,
+      "nav": 0.986174,
       "units": 500000.0,
-      "realized_pnl": -7662.39,
+      "realized_pnl": -8724.59,
       "realized_dividends": 0.0,
       "positions": [
         {
@@ -56,8 +56,8 @@
           "total_cost": 49613.6,
           "stop_price": 160.59,
           "initial_stop": 160.59,
-          "highest_close": 172.5,
-          "last_close": 172.0,
+          "highest_close": 175.0,
+          "last_close": 175.0,
           "quote_stale": false,
           "trailing_active": false,
           "buy_reason": "6 條波段排雷全過（站上季線 +8.1%、站上月線）；新聞偏利多（利多 3 則／利空 0 則）；三大法人近 5 日買超 +15,424 張；最新月營收年增 +8.8%",
@@ -74,116 +74,39 @@
           "total_cost": 49253.2,
           "stop_price": 57.08,
           "initial_stop": 57.08,
-          "highest_close": 61.0,
-          "last_close": 61.0,
+          "highest_close": 62.5,
+          "last_close": 62.5,
           "quote_stale": false,
           "trailing_active": false,
           "buy_reason": "6 條波段排雷全過（站上季線 +1.6%、站上月線）；新聞偏利多（利多 1 則／利空 0 則）；三大法人近 5 日買超 +17,378 張；最新月營收年增 +66.5%；小哥春天・低基期築底轉強・月線斜率 +2.2%",
           "news_summary": "新聞偏利多（利多 1 則／利空 0 則）"
         },
         {
-          "code": "2382",
-          "name": "廣達",
-          "sector": "AI伺服器",
-          "asset_class": "TW_GENERAL_STOCK",
-          "entry_date": "2026-12-28",
-          "entry_price": 291.08,
-          "shares": 168,
-          "total_cost": 48970.44,
-          "stop_price": 273.62,
-          "initial_stop": 273.62,
-          "highest_close": 295.5,
-          "last_close": 292.0,
-          "quote_stale": false,
-          "trailing_active": false,
-          "buy_reason": "6 條波段排雷全過（站上季線 +0.5%、站上月線）；新聞中性（利多 1 則／利空 1 則）；三大法人近 5 日買超 +23,543 張；最新月營收年增 +91.9%；小哥春天・低基期築底轉強・月線斜率 +1.9%",
-          "news_summary": "新聞中性（利多 1 則／利空 1 則）"
-        }
-      ],
-      "pending_orders": [
-        {
-          "created_date": "2026-12-29",
-          "action": "SELL",
-          "code": "2382",
-          "name": "廣達",
-          "asset_class": "TW_GENERAL_STOCK",
-          "est_price": 292.0,
-          "est_shares": 168,
-          "est_amount": 49056,
-          "stop_price": 273.62,
-          "reason": "跌破 60MA 季線趨勢破壞",
-          "news_summary": "新聞偏利多（利多 2 則／利空 0 則）",
-          "news_items": [
-            {
-              "date": "2026-12-24",
-              "title": "2027台股AI長線需求不變！00918布局廣達與金控：紀律配置迎反彈| 存股族愛ETF | 股市",
-              "source": "udn",
-              "link": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE5XYTV1Q0pvaWZNbXJoYndlaDR4SGliV2dRWGFzMF8tUnBobENrRDJNU2RSdEhQSWYwbi1QUkNrMEJLZDZycUtDbEt3MVBSRXljLTM0?oc=5",
-              "sentiment": "NEUTRAL",
-              "label": "中性",
-              "hits": [],
-              "has_nuclear": false,
-              "is_recent_48h": false
-            },
-            {
-              "date": "2026-12-26",
-              "title": "台股封關倒數！投信連3賣卻抱緊16檔聯電、廣達入列「這2檔」5天各掃逾13萬張- 日報",
-              "source": "工商時報",
-              "link": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE9tV2RPdEdKNlByQkpzSmlpYkpZX2xTZDFqMkx6Ym5MZmVKclVLTTIyVlc1NWxHRlBGTjB4QXpRWkJTaWs1VTlvQkpoODhKTVNSYmVDYXZrNGx1QTN2Ykk4?oc=5",
-              "sentiment": "NEUTRAL",
-              "label": "中性",
-              "hits": [],
-              "has_nuclear": false,
-              "is_recent_48h": false
-            },
-            {
-              "date": "2026-12-29",
-              "title": "代理型AI掀雲端擴建潮！廣達占比衝20.5％ 伺服器2028迎Arm稱王",
-              "source": "Yahoo股市",
-              "link": "https://news.google.com/rss/articles/CBMi3wJBVV95cUxQYk5FTjd1Z3lvanlWQXhLUGNLVkRwSDYxcTIwV0JJX1RtVUlBdWZ0UXNNZzFKQS1WNEdfNmtuUFBNRWtWMUVqR2VQRkNyMmY3bXUteDNETnZFNWJqbFhuTkpUYnFBWkcydktDZnNueWI3eDBYSUZpa0xySjlha0FJVkdoRGdxQVVSQkJvQVZ5aHZQUUd3X05ZZVdmWHR6VXlRNklUNkc5MzMxemdFSW1ONFpmSXNKZ3FzQWxuS25EeWFzNHVIWVllNFJtaGhhRUtPRk5XTkQzMzlxTGlCUERTYTZqUEFIcUtWZnZ4MTJha2ZoSEd6MDlEWFJnUC15UWI2UnhoR3pVSTV1RWRRMGc0SGhmS3dwZzBqRVN0NndzdHlfRTZfWVZtb0lEODVTTkpBaGQzTlRqTXVHb0xfV2hSTzRfbkRzX0xkSzlhVVJHOGJTdEwzcGFyOHlLOEVTRE0?oc=5",
-              "sentiment": "NEUTRAL",
-              "label": "中性",
-              "hits": [],
-              "has_nuclear": false,
-              "is_recent_48h": true
-            }
-          ]
-        },
-        {
-          "created_date": "2026-12-29",
-          "action": "BUY",
           "code": "3293",
           "name": "鈊象",
           "sector": "數位文創",
           "asset_class": "TW_GENERAL_STOCK",
-          "est_price": 818.0,
-          "est_shares": 60,
-          "budget_twd": 49284.64,
-          "est_amount": 49178,
-          "stop_price": 768.92,
-          "est_risk_pct": 0.62,
-          "reason": "6 條波段排雷全過（站上季線 +3.2%、站上月線）；新聞中性（利多 0 則／利空 0 則）；留意三大法人近 5 日賣超 -359 張（排序已扣分）；最新月營收年增 +20.4%；小哥夏天・多頭主升・月線斜率 +0.8%",
-          "news_summary": "新聞中性（利多 0 則／利空 0 則）",
-          "news_items": [
-            {
-              "date": "2026-12-27",
-              "title": "鈊象(3293) 個股概覽 | 個股 - 股市",
-              "source": "CMoney",
-              "link": "https://news.google.com/rss/articles/CBMiU0FVX3lxTFBFeGVzaGhrMzBPZEFUUE5pcFFlYlRETW1ndi1XcWhWZUw4ZEFKMml4N3ZiMGdNNnMwY1JSUU9TcmZEVkZKNTd5VGhLakx5T1NKdGln?oc=5",
-              "sentiment": "NEUTRAL",
-              "label": "中性",
-              "hits": [],
-              "has_nuclear": false,
-              "is_recent_48h": true
-            }
-          ]
+          "entry_date": "2026-12-30",
+          "entry_price": 822.64,
+          "shares": 59,
+          "total_cost": 48604.76,
+          "stop_price": 773.28,
+          "initial_stop": 773.28,
+          "highest_close": 812.0,
+          "last_close": 812.0,
+          "quote_stale": false,
+          "trailing_active": false,
+          "buy_reason": "6 條波段排雷全過（站上季線 +3.2%、站上月線）；新聞中性（利多 0 則／利空 0 則）；留意三大法人近 5 日賣超 -359 張（排序已扣分）；最新月營收年增 +20.4%；小哥夏天・多頭主升・月線斜率 +0.8%",
+          "news_summary": "新聞中性（利多 0 則／利空 0 則）"
         }
       ],
+      "pending_orders": [],
       "cooldowns": {
         "3045": "2026-12-18",
         "1216": "2026-12-18",
         "3491": "2026-12-28",
-        "2603": "2026-12-28"
+        "2603": "2026-12-28",
+        "2382": "2026-12-30"
       },
       "trade_history": [
         {
@@ -390,13 +313,50 @@
           "pnl_pct": null,
           "stop_price": 273.62,
           "reason": "6 條波段排雷全過（站上季線 +0.5%、站上月線）；新聞中性（利多 1 則／利空 1 則）；三大法人近 5 日買超 +23,543 張；最新月營收年增 +91.9%；小哥春天・低基期築底轉強・月線斜率 +1.9%（含零股 +0.2% 滑價，原開盤 290.5 元）"
+        },
+        {
+          "date": "2026-12-30",
+          "action": "SELL",
+          "code": "2382",
+          "name": "廣達",
+          "asset_class": "TW_GENERAL_STOCK",
+          "shares": 168,
+          "raw_exec_price": 287.0,
+          "price": 286.43,
+          "slippage_applied": true,
+          "gross": 48120.24,
+          "fee": 68,
+          "tax": 144,
+          "net_amount": 47908.24,
+          "pnl": -1062.2,
+          "pnl_pct": -2.17,
+          "reason": "跌破 60MA 季線趨勢破壞（含零股 -0.2% 滑價，原開盤 287.0 元）"
+        },
+        {
+          "date": "2026-12-30",
+          "action": "BUY",
+          "code": "3293",
+          "name": "鈊象",
+          "asset_class": "TW_GENERAL_STOCK",
+          "shares": 59,
+          "raw_exec_price": 821.0,
+          "price": 822.64,
+          "slippage_applied": true,
+          "gross": 48535.76,
+          "fee": 69,
+          "tax": 0,
+          "net_amount": 48604.76,
+          "pnl": null,
+          "pnl_pct": null,
+          "stop_price": 773.28,
+          "reason": "6 條波段排雷全過（站上季線 +3.2%、站上月線）；新聞中性（利多 0 則／利空 0 則）；留意三大法人近 5 日賣超 -359 張（排序已扣分）；最新月營收年增 +20.4%；小哥夏天・多頭主升・月線斜率 +0.8%（含零股 +0.2% 滑價，原開盤 821.0 元）"
         }
       ]
     },
     "bench_0050": {
       "cash": 71.4,
       "total_invested": 500000.0,
-      "nav": 1.07812,
+      "nav": 1.086431,
       "units": 500000.0,
       "realized_dividends": 0.0,
       "shares": 5936,
@@ -415,7 +375,7 @@
           "total_cost": 499928.6
         }
       ],
-      "last_close": 90.8
+      "last_close": 91.5
     },
     "deposits": [
       {
@@ -607,9 +567,83 @@
         "bench_above_ma20": false,
         "cash": 344500,
         "positions_count": 3
+      },
+      {
+        "date": "2026-12-30",
+        "total_invested": 500000,
+        "ai_equity": 493087,
+        "ai_nav": 0.986174,
+        "ai_twr_pct": -1.38,
+        "ai_return_pct": -1.38,
+        "ai_simple_return_pct": -1.38,
+        "bench_equity": 543215,
+        "bench_nav": 1.086431,
+        "bench_twr_pct": 8.64,
+        "bench_return_pct": 8.64,
+        "bench_simple_return_pct": 8.64,
+        "alpha_pct": -10.02,
+        "bench_above_ma20": true,
+        "cash": 343804,
+        "positions_count": 3
       }
     ],
     "daily_reports": [
+      {
+        "date": "2026-12-30",
+        "headline": "【熔斷保護中】今日 56 檔中僅 9 檔排雷通過（新聞避雷擋下 1 檔），目前保留現金 34.4 萬元觀望，不勉強亂買。",
+        "regime_mode": "CIRCUIT_BREAKER",
+        "is_catchup": false,
+        "deposits": [],
+        "dividends": [],
+        "executed_trades": [
+          {
+            "date": "2026-12-30",
+            "action": "SELL",
+            "code": "2382",
+            "name": "廣達",
+            "asset_class": "TW_GENERAL_STOCK",
+            "shares": 168,
+            "raw_exec_price": 287.0,
+            "price": 286.43,
+            "slippage_applied": true,
+            "gross": 48120.24,
+            "fee": 68,
+            "tax": 144,
+            "net_amount": 47908.24,
+            "pnl": -1062.2,
+            "pnl_pct": -2.17,
+            "reason": "跌破 60MA 季線趨勢破壞（含零股 -0.2% 滑價，原開盤 287.0 元）"
+          },
+          {
+            "date": "2026-12-30",
+            "action": "BUY",
+            "code": "3293",
+            "name": "鈊象",
+            "asset_class": "TW_GENERAL_STOCK",
+            "shares": 59,
+            "raw_exec_price": 821.0,
+            "price": 822.64,
+            "slippage_applied": true,
+            "gross": 48535.76,
+            "fee": 69,
+            "tax": 0,
+            "net_amount": 48604.76,
+            "pnl": null,
+            "pnl_pct": null,
+            "stop_price": 773.28,
+            "reason": "6 條波段排雷全過（站上季線 +3.2%、站上月線）；新聞中性（利多 0 則／利空 0 則）；留意三大法人近 5 日賣超 -359 張（排序已扣分）；最新月營收年增 +20.4%；小哥夏天・多頭主升・月線斜率 +0.8%（含零股 +0.2% 滑價，原開盤 821.0 元）"
+          }
+        ],
+        "skipped_orders": [],
+        "bench_events": [],
+        "planned_orders": [],
+        "ai_equity": 493087,
+        "ai_return_pct": -1.38,
+        "ai_simple_return_pct": -1.38,
+        "bench_equity": 543215,
+        "bench_return_pct": 8.64,
+        "pass_count": 9
+      },
       {
         "date": "2026-12-29",
         "headline": "【熔斷保護中】明日開盤預計買進 3293 鈊象（約 4.9 萬）；預計賣出 2382 廣達。",
@@ -1601,44 +1635,44 @@
     ],
     "risk_regime": {
       "mode": "CIRCUIT_BREAKER",
-      "label": "熔斷防守保護（連賠 4 筆（冷靜剩 9 交易日或贏 1 筆解鎖））：單筆風險 1%、單檔限 10%、最多 3 檔",
+      "label": "熔斷防守保護（連賠 5 筆（冷靜剩 10 交易日或贏 1 筆解鎖））：單筆風險 1%、單檔限 10%、最多 3 檔",
       "market_bear": true,
       "breaker_on": true,
       "recovery_buffer_on": false,
       "dd_state": "NORMAL",
       "loss_streak_locked": true,
-      "trading_days_since_loss": 1,
+      "trading_days_since_loss": 0,
       "dd_breaker_days": 0,
       "max_positions": 3,
       "single_alloc_pct": 0.1,
       "single_risk_pct": 0.01,
-      "consecutive_losses": 4,
-      "current_drawdown_pct": -1.43,
+      "consecutive_losses": 5,
+      "current_drawdown_pct": -1.38,
       "max_drawdown_pct": -1.67,
-      "closed_trades": 4,
+      "closed_trades": 5,
       "win_rate_pct": 0.0,
       "avg_win_twd": 0,
-      "avg_loss_twd": 1916,
+      "avg_loss_twd": 1745,
       "payoff_ratio": null,
-      "diagnosis": "樣本累積中（已完結 4/20 筆），滿 20 筆前堅守原規則不提前亂調參數。"
+      "diagnosis": "樣本累積中（已完結 5/20 筆），滿 20 筆前堅守原規則不提前亂調參數。"
     },
     "latest_benchmark": {
       "code": "0050",
       "name": "元大台灣50",
-      "close": 90.8,
-      "bias60_pct": -8.14,
-      "above_ma20": false,
-      "change_pct": 2.19,
+      "close": 91.5,
+      "bias60_pct": -7.1,
+      "above_ma20": true,
+      "change_pct": 0.77,
       "shares": 5936,
       "cash": 71,
-      "equity": 539060,
-      "nav": 1.07812,
-      "return_pct": 7.81,
-      "simple_return_pct": 7.81,
+      "equity": 543215,
+      "nav": 1.086431,
+      "return_pct": 8.64,
+      "simple_return_pct": 8.64,
       "realized_dividends": 0,
       "pending_buy_all": false
     },
     "rerun_audit": [],
-    "updated_at": "2026-12-30 00:48"
+    "updated_at": "2026-12-31 00:38"
   }
 }
